@@ -89,7 +89,7 @@ private final class PathwayDecoderImpl: Decoder {
     private let queryByKey: [String: String]
 
     func keys<Key: CodingKey>(_: Key.Type) -> [Key] {
-        let placeholders = componentsByKey.compactMap { $0.value.isEmpty ? nil : Key(stringValue: $0.key) }
+        let placeholders = componentsByKey.keys.compactMap { Key(stringValue: $0) }
         let queryKeys = queryByKey.keys.compactMap { componentsByKey[$0] == nil ? Key(stringValue: $0) : nil }
         return placeholders + queryKeys
     }
@@ -153,13 +153,10 @@ private final class PathwayDecoderImpl: Decoder {
         }
     }
 
-    /// A placeholder's path component, or else the same-named query value,
-    /// which may be empty.
+    /// A placeholder's path component, which the matcher guarantees is not
+    /// empty, or else the same-named query value, which may be empty.
     func component(for key: any CodingKey) throws -> String {
         if let value = componentsByKey[key.stringValue] {
-            guard !value.isEmpty else {
-                throw PathwayError.notFound(key: key.stringValue)
-            }
             return value
         }
         guard let value = queryByKey[key.stringValue] else {
@@ -283,13 +280,7 @@ private struct PathwayKeyedDecodingContainer<Key: CodingKey>: KeyedDecodingConta
 private struct PathwaySingleValueDecodingContainer: SingleValueDecodingContainer {
 
     var codingPath: [any CodingKey] {
-        get {
-            parent.codingPath
-        }
-
-        nonmutating set {
-            parent.codingPath = newValue
-        }
+        parent.codingPath
     }
 
     private let parent: PathwayDecoderImpl

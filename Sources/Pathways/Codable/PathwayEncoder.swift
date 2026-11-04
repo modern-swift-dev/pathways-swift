@@ -166,13 +166,7 @@ private class PathwayEncoderImpl: Encoder {
 
 private struct PathwaySingleValueEncodingContainer: SingleValueEncodingContainer {
     var codingPath: [any CodingKey] {
-        get {
-            parent.codingPath
-        }
-
-        nonmutating set {
-            parent.codingPath = newValue
-        }
+        parent.codingPath
     }
 
     private let parent: PathwayEncoderImpl
