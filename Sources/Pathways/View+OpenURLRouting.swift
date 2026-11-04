@@ -27,10 +27,18 @@
             routingTo router: some PathwaysProviding,
             onError: @escaping @MainActor @Sendable (any Error) -> Void
         ) -> some View {
-            onOpenURL { url in
-                Task { @MainActor in
-                    await routeOpenedURL(url, with: router, onError: onError)
-                }
+            onOpenURL(perform: openURLAction(routingTo: router, onError: onError))
+        }
+    }
+
+    /// Routes each opened URL in a main-actor task, so asynchronous handlers run.
+    func openURLAction(
+        routingTo router: some PathwaysProviding,
+        onError: @escaping @MainActor @Sendable (any Error) -> Void
+    ) -> (URL) -> Void {
+        { url in
+            Task { @MainActor in
+                await routeOpenedURL(url, with: router, onError: onError)
             }
         }
     }

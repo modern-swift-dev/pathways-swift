@@ -35,6 +35,18 @@
             #expect(errors == [.notDecodable(key: "id", value: "abc")])
         }
 
+        @Test(.timeLimit(.minutes(1))) func modifierActionRoutesEachURLInATask() async throws {
+            let url = try #require(URL(string: "https://localhost/user/7"))
+            let id = await withCheckedContinuation { continuation in
+                var router = PathwayRouter()
+                router.baseHost = "localhost"
+                router.register(TestSingleFieldPathway.self) { route, _ in continuation.resume(returning: route.id) }
+                let action = openURLAction(routingTo: router) { error in Issue.record("Unexpected error: \(error)") }
+                action(url)
+            }
+            #expect(id == 7)
+        }
+
         /// Compiling is the assertion: the modifier is available on any view.
         @Test func modifierIsAvailableOnViews() {
             var router = PathwayRouter()
