@@ -107,6 +107,20 @@ private class PathwayEncoderImpl: Encoder {
         queryItems.append("\(name)=\(encoded)")
     }
 
+    /// Writes a value that is not a primitive under the current coding key.
+    ///
+    /// UUIDs and dates use their string forms rather than their own Codable
+    /// representations.
+    func encodeNested(_ value: some Encodable) throws {
+        if let value = value as? UUID {
+            try value.uuidString.encode(to: self)
+        } else if let value = value as? Date {
+            try ISO8601DateFormatter.pathwayString(from: value).encode(to: self)
+        } else {
+            try value.encode(to: self)
+        }
+    }
+
     var result: String {
         get throws {
             guard !isUnsupported else {
@@ -238,8 +252,8 @@ private struct PathwaySingleValueEncodingContainer: SingleValueEncodingContainer
         try rawEncode(value)
     }
 
-    func encode(_: some Encodable) throws {
-        throw PathwayError.notEncodable(key: codingPath.last?.stringValue, value: nil)
+    func encode(_ value: some Encodable) throws {
+        try parent.encodeNested(value)
     }
 }
 
@@ -329,17 +343,7 @@ private struct PathwayKeyedEncodingContainer<Key: CodingKey>: KeyedEncodingConta
         codingPath.append(key)
         defer { codingPath.removeLast() }
 
-        if let value = value as? UUID {
-            try value.uuidString.encode(to: parent)
-            return
-        }
-
-        if let value = value as? Date {
-            try ISO8601DateFormatter.pathwayString(from: value).encode(to: parent)
-            return
-        }
-
-        try value.encode(to: parent)
+        try parent.encodeNested(value)
     }
 
     func nestedContainer<NestedKey: CodingKey>(keyedBy _: NestedKey.Type, forKey _: Key) -> KeyedEncodingContainer<NestedKey> {

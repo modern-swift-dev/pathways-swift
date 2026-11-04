@@ -202,3 +202,84 @@ struct SingleValueContainerTests {
         }
     }
 }
+
+struct SingleValueWrapperTests {
+    /// A tagged identifier whose Codable conformance wraps a UUID.
+    struct UserID: Codable, Equatable {
+        let rawValue: UUID
+
+        init(rawValue: UUID) {
+            self.rawValue = rawValue
+        }
+
+        init(from decoder: any Decoder) throws {
+            rawValue = try decoder.singleValueContainer().decode(UUID.self)
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+    }
+
+    /// A timestamp whose Codable conformance wraps a Date.
+    struct Timestamp: Codable, Equatable {
+        let date: Date
+
+        init(date: Date) {
+            self.date = date
+        }
+
+        init(from decoder: any Decoder) throws {
+            date = try decoder.singleValueContainer().decode(Date.self)
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(date)
+        }
+    }
+
+    struct WrappedRoute: Pathway, Equatable {
+        static let pattern = "/users/:id"
+        let id: UserID
+        let since: Timestamp
+    }
+
+    @Test func wrappersAroundUUIDAndDateRoundTrip() throws {
+        let id = try #require(UUID(uuidString: "E621E1F8-C36C-495A-93FC-0C247A3E6E5F"))
+        let route = WrappedRoute(id: UserID(rawValue: id), since: Timestamp(date: Date(timeIntervalSince1970: 1_700_000_000)))
+
+        let path = try PathwayEncoder.shared.encode(route)
+        #expect(path == "/users/E621E1F8-C36C-495A-93FC-0C247A3E6E5F?since=2023-11-14T22:13:20Z")
+
+        let url = try #require(URL(string: "https://localhost\(path)"))
+        #expect(try PathwayDecoder.shared.decode(WrappedRoute.self, from: url) == route)
+    }
+
+    /// Delegates the whole route to another model through a single value.
+    struct DelegatingRoute: PathwayDecodable {
+        static let pattern = TestSingleFieldPathway.pattern
+        let inner: TestSingleFieldPathway
+
+        init(from decoder: any Decoder) throws {
+            inner = try decoder.singleValueContainer().decode(TestSingleFieldPathway.self)
+        }
+    }
+
+    @Test func topLevelSingleValuesCanDelegateToAnotherModel() throws {
+        let url = try #require(URL(string: "https://localhost/user/5"))
+        #expect(try PathwayDecoder.shared.decode(DelegatingRoute.self, from: url).inner.id == 5)
+    }
+
+    @Test func malformedWrappedValuesNameTheirKey() throws {
+        let badID = try #require(URL(string: "https://localhost/users/nope?since=2023-11-14T22:13:20Z"))
+        #expect(throws: PathwayError.notDecodable(key: "id", value: "nope")) {
+            try PathwayDecoder.shared.decode(WrappedRoute.self, from: badID)
+        }
+        let badDate = try #require(URL(string: "https://localhost/users/E621E1F8-C36C-495A-93FC-0C247A3E6E5F?since=yesterday"))
+        #expect(throws: PathwayError.notDecodable(key: "since", value: "yesterday")) {
+            try PathwayDecoder.shared.decode(WrappedRoute.self, from: badDate)
+        }
+    }
+}

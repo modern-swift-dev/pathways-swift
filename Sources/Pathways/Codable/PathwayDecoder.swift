@@ -130,6 +130,27 @@ private final class PathwayDecoderImpl: Decoder {
         return value
     }
 
+    /// Reads a value that is not a primitive for a coding key.
+    ///
+    /// Dates use their ISO 8601 string form rather than their own Codable
+    /// representation.
+    func decodeNested<T: Decodable>(_ type: T.Type, for key: any CodingKey) throws -> T {
+        if T.self == Date.self {
+            let component = try component(for: key)
+            guard let date = ISO8601DateFormatter.pathwayDate(from: component) as? T else {
+                throw PathwayError.notDecodable(key: key.stringValue, value: component)
+            }
+            return date
+        }
+
+        do {
+            return try type.init(from: self)
+        } catch is DecodingError {
+            // Raw-value enums and UUIDs reject the component they read.
+            throw PathwayError.notDecodable(key: key.stringValue, value: try? component(for: key))
+        }
+    }
+
     /// A placeholder's path component, or else the same-named query value,
     /// which may be empty.
     func component(for key: any CodingKey) throws -> String {
@@ -237,20 +258,7 @@ private struct PathwayKeyedDecodingContainer<Key: CodingKey>: KeyedDecodingConta
         codingPath.append(key)
         defer { codingPath.removeLast() }
 
-        if T.self == Date.self {
-            let component = try parent.component(for: key)
-            guard let date = ISO8601DateFormatter.pathwayDate(from: component) as? T else {
-                throw PathwayError.notDecodable(key: key.stringValue, value: component)
-            }
-            return date
-        }
-
-        do {
-            return try type.init(from: parent)
-        } catch is DecodingError {
-            // Raw-value enums and UUIDs reject the component they read.
-            throw PathwayError.notDecodable(key: key.stringValue, value: try? parent.component(for: key))
-        }
+        return try parent.decodeNested(type, for: key)
     }
 
     func nestedContainer<NestedKey: CodingKey>(keyedBy _: NestedKey.Type, forKey _: Key) throws -> KeyedDecodingContainer<NestedKey> {
@@ -356,6 +364,9 @@ private struct PathwaySingleValueDecodingContainer: SingleValueDecodingContainer
     }
 
     func decode<T: Decodable>(_ type: T.Type) throws -> T {
-        try type.init(from: parent)
+        guard let key = codingPath.last else {
+            return try type.init(from: parent)
+        }
+        return try parent.decodeNested(type, for: key)
     }
 }
