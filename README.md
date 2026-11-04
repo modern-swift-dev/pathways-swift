@@ -143,7 +143,7 @@ struct MemberRoute: Pathway {
 }
 ```
 
-Supported scalar values include strings, booleans, integer and floating-point types, raw-value Codable enums, UUIDs, and ISO 8601 dates with millisecond precision. Nested values and collections are not supported.
+Supported scalar values include strings, booleans, integer and floating-point types, raw-value Codable enums, UUIDs, and ISO 8601 dates with millisecond precision. Nested values are not supported, and arrays only as query fields.
 
 ### Query fields
 
@@ -166,7 +166,7 @@ let route = try PathwayDecoder.shared.decode(SearchRoute.self, from: url)
 // route.page == 2, route.campaign == "summer"
 ```
 
-Query fields support the same scalar types as placeholders. An optional field may be absent: it decodes as `nil`, and encoding omits it. A missing required field throws `PathwayError.notFound(key:)` naming the key. Unlike a path component, a query value may be empty, so `?campaign=` decodes as an empty string. A `Bool` field accepts `true` and `false` in any case, `1` and `0`, and a valueless flag: `?debug` and `?debug=` decode as `true`. Encoding writes `true` or `false`. When a name repeats, the last value wins. Typed handlers receive the model with its query fields populated; the query parameters are also still delivered to the handler.
+Query fields support the same scalar types as placeholders. An optional field may be absent: it decodes as `nil`, and encoding omits it. A missing required field throws `PathwayError.notFound(key:)` naming the key. Unlike a path component, a query value may be empty, so `?campaign=` decodes as an empty string. A `Bool` field accepts `true` and `false` in any case, `1` and `0`, and a valueless flag: `?debug` and `?debug=` decode as `true`. Encoding writes `true` or `false`. When a name repeats, the last value wins, unless the field is an array: an array field such as `let tag: [String]` collects every `tag` item in URL order, and encoding writes one item per element. A missing array field decodes as empty, or as `nil` when optional, and an empty array writes no items. Arrays cannot fill path placeholders or nest. Typed handlers receive the model with its query fields populated; the query parameters are also still delivered to the handler.
 
 ## Path-only routing
 

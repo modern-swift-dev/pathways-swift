@@ -20,14 +20,14 @@ public protocol PathwayPatternProvider: Sendable {
 
 /// A type that can be decoded from a URL path using ``PathwayDecoder``.
 ///
-/// - Important: Pathways supports only flat Codable models. Nested keyed and
-///   unkeyed containers are unsupported.
+/// - Important: Pathways supports only flat Codable models. Nested keyed
+///   containers are unsupported, and arrays only as query fields.
 public protocol PathwayDecodable: Decodable, PathwayPatternProvider {}
 
 /// A type that can be encoded as a URL path using ``PathwayEncoder``.
 ///
-/// - Important: Pathways supports only flat Codable models. Nested keyed and
-///   unkeyed containers are unsupported.
+/// - Important: Pathways supports only flat Codable models. Nested keyed
+///   containers are unsupported, and arrays only as query fields.
 public protocol PathwayEncodable: Encodable, PathwayPatternProvider {}
 
 /// A type that can both encode to and decode from a URL path.
@@ -35,8 +35,8 @@ public protocol PathwayEncodable: Encodable, PathwayPatternProvider {}
 /// Adopt this protocol for route models used with both ``PathwayEncoder`` and
 /// ``PathwayDecoder``.
 ///
-/// - Important: Pathways supports only flat Codable models. Nested keyed and
-///   unkeyed containers are unsupported.
+/// - Important: Pathways supports only flat Codable models. Nested keyed
+///   containers are unsupported, and arrays only as query fields.
 public protocol Pathway: PathwayDecodable, PathwayEncodable {}
 
 /// Matches decoded URL path components against a route pattern.

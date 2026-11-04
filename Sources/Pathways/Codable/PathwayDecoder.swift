@@ -88,6 +88,12 @@ private final class PathwayDecoderImpl: Decoder {
     /// Query parameters for coding keys that are not placeholders.
     private let queryByKey: [String: String]
 
+    /// Every value of each query parameter, in URL order, for array fields.
+    private let queryValuesByKey: [String: [String]]
+
+    /// The array element being decoded, which every key reads while set.
+    var element: String?
+
     func keys<Key: CodingKey>(_: Key.Type) -> [Key] {
         let placeholders = componentsByKey.keys.compactMap { Key(stringValue: $0) }
         let queryKeys = queryByKey.keys.compactMap { componentsByKey[$0] == nil ? Key(stringValue: $0) : nil }
@@ -104,6 +110,9 @@ private final class PathwayDecoderImpl: Decoder {
         }
         componentsByKey = values
         queryByKey = queryItems.asDictionary
+        queryValuesByKey = queryItems.reduce(into: [:]) { result, item in
+            result[item.name, default: []].append(item.value ?? "")
+        }
     }
 
     func container<Key: CodingKey>(keyedBy _: Key.Type) throws -> KeyedDecodingContainer<Key> {
@@ -114,8 +123,15 @@ private final class PathwayDecoderImpl: Decoder {
         return KeyedDecodingContainer(PathwayKeyedDecodingContainer(parent: self))
     }
 
+    /// Only a query field can be an array, read from every same-named query
+    /// item. Arrays in placeholders, nested arrays, and top-level arrays are
+    /// unsupported.
     func unkeyedContainer() throws -> any UnkeyedDecodingContainer {
-        throw PathwayError.unsupported
+        guard codingPath.count == 1, element == nil, let key = codingPath.last,
+              componentsByKey[key.stringValue] == nil else {
+            throw PathwayError.unsupported
+        }
+        return PathwayUnkeyedDecodingContainer(parent: self, key: key, values: queryValuesByKey[key.stringValue] ?? [])
     }
 
     func singleValueContainer() throws -> any SingleValueDecodingContainer {
@@ -173,6 +189,9 @@ private final class PathwayDecoderImpl: Decoder {
     /// A placeholder's path component, which the matcher guarantees is not
     /// empty, or else the same-named query value, which may be empty.
     func component(for key: any CodingKey) throws -> String {
+        if let element {
+            return element
+        }
         if let value = componentsByKey[key.stringValue] {
             return value
         }
@@ -383,5 +402,61 @@ private struct PathwaySingleValueDecodingContainer: SingleValueDecodingContainer
             return try type.init(from: parent)
         }
         return try parent.decodeNested(type, for: key)
+    }
+}
+
+/// Decodes each value of a repeated query parameter through the decoder's
+/// single-value handling, so elements support the same types as fields.
+private struct PathwayUnkeyedDecodingContainer: UnkeyedDecodingContainer {
+    var codingPath: [any CodingKey] {
+        parent.codingPath
+    }
+
+    var count: Int? {
+        values.count
+    }
+
+    var isAtEnd: Bool {
+        currentIndex >= values.count
+    }
+
+    private(set) var currentIndex = 0
+
+    private let parent: PathwayDecoderImpl
+    private let key: any CodingKey
+    private let values: [String]
+
+    init(parent: PathwayDecoderImpl, key: any CodingKey, values: [String]) {
+        self.parent = parent
+        self.key = key
+        self.values = values
+    }
+
+    /// A query value is never `nil`; a valueless item is an empty string.
+    func decodeNil() -> Bool {
+        false
+    }
+
+    mutating func decode<T: Decodable>(_ type: T.Type) throws -> T {
+        guard !isAtEnd else {
+            throw PathwayError.notFound(key: key.stringValue)
+        }
+        parent.element = values[currentIndex]
+        defer { parent.element = nil }
+        let value = try parent.decodeNested(type, for: key)
+        currentIndex += 1
+        return value
+    }
+
+    mutating func nestedContainer<NestedKey: CodingKey>(keyedBy _: NestedKey.Type) throws -> KeyedDecodingContainer<NestedKey> {
+        throw PathwayError.unsupported
+    }
+
+    mutating func nestedUnkeyedContainer() throws -> any UnkeyedDecodingContainer {
+        throw PathwayError.unsupported
+    }
+
+    mutating func superDecoder() throws -> any Decoder {
+        throw PathwayError.unsupported
     }
 }

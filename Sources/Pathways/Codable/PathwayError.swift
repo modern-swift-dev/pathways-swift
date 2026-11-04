@@ -8,7 +8,8 @@ public enum PathwayError: Error, Equatable, CustomStringConvertible {
 
     /// The operation requires a Codable feature Pathways does not support.
     ///
-    /// For example, nested or unkeyed containers are unsupported.
+    /// For example, nested keyed containers, and arrays other than query
+    /// fields, are unsupported.
     case unsupported
 
     /// The requested type or a path component could not be decoded.

@@ -75,6 +75,9 @@ private class PathwayEncoderImpl: Encoder {
 
     var isUnsupported = false
 
+    /// Whether an array element is being encoded, so a nested array is rejected.
+    var isEncodingElement = false
+
     private var pattern: [String]
     private var placeholderIndices: [String: [Int]] = [:]
     private var queryItems: [String] = []
@@ -154,9 +157,16 @@ private class PathwayEncoderImpl: Encoder {
         return KeyedEncodingContainer(PathwayKeyedEncodingContainer(parent: self))
     }
 
+    /// Only a query field can be an array, written as repeated query items.
+    /// Arrays in placeholders, nested arrays, and top-level arrays are
+    /// unsupported.
     func unkeyedContainer() -> any UnkeyedEncodingContainer {
-        isUnsupported = true
-        return UnsupportedUnkeyedEncodingContainer(parent: self)
+        guard codingPath.count == 1, !isEncodingElement, let key = codingPath.last,
+              placeholderIndices[key.stringValue] == nil else {
+            isUnsupported = true
+            return UnsupportedUnkeyedEncodingContainer(parent: self)
+        }
+        return PathwayUnkeyedEncodingContainer(parent: self)
     }
 
     func singleValueContainer() -> any SingleValueEncodingContainer {
@@ -389,5 +399,43 @@ private struct UnsupportedUnkeyedEncodingContainer: UnkeyedEncodingContainer {
 
     mutating func superEncoder() -> any Encoder {
         parent
+    }
+}
+
+/// Writes each element of a query field's array as a same-named query item.
+private struct PathwayUnkeyedEncodingContainer: UnkeyedEncodingContainer {
+    let parent: PathwayEncoderImpl
+
+    var codingPath: [any CodingKey] {
+        parent.codingPath
+    }
+
+    private(set) var count = 0
+
+    /// A query item cannot represent nil.
+    mutating func encodeNil() throws {
+        throw PathwayError.notEncodable(key: codingPath.last?.stringValue, value: nil)
+    }
+
+    mutating func encode(_ value: some Encodable) throws {
+        parent.isEncodingElement = true
+        defer { parent.isEncodingElement = false }
+        try parent.encodeNested(value)
+        count += 1
+    }
+
+    mutating func nestedContainer<NestedKey: CodingKey>(keyedBy _: NestedKey.Type) -> KeyedEncodingContainer<NestedKey> {
+        parent.isUnsupported = true
+        return parent.container(keyedBy: NestedKey.self)
+    }
+
+    mutating func nestedUnkeyedContainer() -> any UnkeyedEncodingContainer {
+        parent.isUnsupported = true
+        return UnsupportedUnkeyedEncodingContainer(parent: parent)
+    }
+
+    mutating func superEncoder() -> any Encoder {
+        parent.isUnsupported = true
+        return parent
     }
 }
