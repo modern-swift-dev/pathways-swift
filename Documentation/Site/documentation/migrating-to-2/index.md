@@ -70,7 +70,7 @@ The synchronous `handle(_:)` never skips an asynchronous handler: when it select
 
 ### URLs without a host are routed
 
-**What changed:** A URL without a host, such as `myapp:///products/42`, was always rejected. It now reaches hostless registrations while `baseHost` is empty. Host-specific registrations never match it.
+**What changed:** A URL without a host, such as `myapp:///products/42`, was always rejected. It now reaches hostless registrations while `baseHost` is empty. Host-specific registrations never match it. `PathwayDecoder` decodes such URLs too.
 
 **Why:** Custom-scheme deep links often take this shape, and there was no way to route them.
 

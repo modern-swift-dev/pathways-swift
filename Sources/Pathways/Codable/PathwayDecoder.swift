@@ -25,11 +25,12 @@ public final class PathwayDecoder: Sendable {
     /// - Parameters:
     ///   - type: The destination type, which must also conform to
     ///     ``PathwayPatternProvider``.
-    ///   - from: The URL whose path and query should be decoded.
+    ///   - from: The URL whose path and query should be decoded. It needs a
+    ///     scheme but may omit the host, as in `myapp:///products/42`.
     /// - Returns: A value initialized from path components matched by `type`'s
     ///   pattern and from query parameters named by its other coding keys.
     /// - Throws: ``PathwayError/notDecodable(key:value:)`` when the type or a
-    ///   path component cannot be decoded,
+    ///   path component cannot be decoded or the URL has no scheme,
     ///   ``PathwayError/notFound(key:)`` when a required coding key has no
     ///   placeholder value or query parameter, or ``PathwayError/invalidURL`` when the URL path
     ///   does not match the pattern.
@@ -42,10 +43,6 @@ public final class PathwayDecoder: Sendable {
 
         guard PathwayMatcher(pattern: decodableType.pattern, matching: .prefix).matches(parts.pathComponents) else {
             throw PathwayError.invalidURL
-        }
-
-        guard from.host != nil else {
-            throw PathwayError.notDecodable(key: nil, value: nil)
         }
 
         return try decodeMatched(type, from: parts, pattern: decodableType.pattern)

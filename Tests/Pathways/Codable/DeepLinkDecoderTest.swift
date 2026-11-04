@@ -13,6 +13,18 @@ import Testing
         }
     }
 
+    @Test func hostlessURLsDecodeLikeTheRouterDecodesThem() throws {
+        let url = try #require(URL(string: "myapp:///user/666"))
+        #expect(try PathwayDecoder().decode(TestSingleFieldPathway.self, from: url).id == 666)
+    }
+
+    @Test func urlsWithoutASchemeDoNotDecode() throws {
+        let url = try #require(URL(string: "/user/666"))
+        #expect(throws: PathwayError.notDecodable(key: nil, value: nil)) {
+            try PathwayDecoder().decode(TestSingleFieldPathway.self, from: url)
+        }
+    }
+
     @Test func decoding1Value() throws {
         let url = try #require(URL(string: "https://localhost:8080/user/666"))
 
