@@ -24,10 +24,11 @@ struct DateFormatterOptimizationTests {
     @Test(arguments: [
         (1_700_000_000.123, "2023-11-14T22:13:20.123Z"),
         (1_700_000_000.0015, "2023-11-14T22:13:20.002Z"),
-        (1_700_000_000.9996, "2023-11-14T22:13:21.000Z"),
+        (1_700_000_000.0004, "2023-11-14T22:13:20Z"),
+        (1_700_000_000.9996, "2023-11-14T22:13:21Z"),
         (-0.25, "1969-12-31T23:59:59.750Z")
     ])
-    func fractionalSecondsAreRoundedToTheNearestMillisecond(interval: TimeInterval, expected: String) {
+    func datesAreRoundedToTheNearestMillisecond(interval: TimeInterval, expected: String) {
         #expect(ISO8601DateFormatter.pathwayString(from: Date(timeIntervalSince1970: interval)) == expected)
     }
 
