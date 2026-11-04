@@ -1,4 +1,4 @@
---exclude .build,Examples/.build
+--exclude .build,Examples/.build,Benchmarks/.build
 --swiftversion 6.0
 --allman false
 --commas always

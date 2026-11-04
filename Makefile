@@ -9,7 +9,7 @@ TVOS_DESTINATION ?= platform=tvOS Simulator,name=Apple TV 4K (3rd generation),OS
 WATCHOS_DESTINATION ?= platform=watchOS Simulator,name=Apple Watch Series 11 (46mm),OS=latest
 VISIONOS_DESTINATION ?= platform=visionOS Simulator,name=Apple Vision Pro,OS=latest
 
-.PHONY: setup lint format documentation test test-macos test-ios test-tvos test-watchos test-visionos
+.PHONY: setup lint format documentation benchmark test test-macos test-ios test-tvos test-watchos test-visionos
 
 setup:
 
@@ -30,6 +30,10 @@ format:
 documentation:
 
 	bash Scripts/build-documentation.sh
+
+benchmark:
+
+	swift run -c release --package-path Benchmarks
 
 test-macos:
 	set -o pipefail && \

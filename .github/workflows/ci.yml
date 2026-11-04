@@ -46,6 +46,8 @@ jobs:
         run: |
           swift run --package-path Examples/CodableRoutes
           swift run --package-path Examples/RoutingCenter
+      - name: Run benchmarks
+        run: swift run -c release --package-path Benchmarks
 
   apple:
     runs-on: macos-26

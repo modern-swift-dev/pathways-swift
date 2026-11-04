@@ -15,6 +15,12 @@ swift build --package-path Examples/CodableRoutes
 swift build --package-path Examples/RoutingCenter
 ```
 
+Time the routing and coding hot paths in release mode. The run fails when a guarded path regresses, and CI runs it on Linux:
+
+```sh
+make benchmark
+```
+
 The repository's `Makefile` also provides formatting, linting, and platform-specific test targets. Development tool versions are managed through Mint and Homebrew files in the repository.
 
 ## Maintainers

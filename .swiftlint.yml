@@ -1,6 +1,7 @@
 excluded:
   - .build
   - Examples/.build
+  - Benchmarks/.build
   - .swiftpm
 
 disabled_rules:
