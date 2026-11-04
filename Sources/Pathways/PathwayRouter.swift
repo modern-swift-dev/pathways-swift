@@ -9,13 +9,21 @@ public struct PathwayRouter: PathwaysProviding {
     /// The host accepted by registrations that do not specify their own host.
     ///
     /// Set this before handling URLs with hostless registrations.
-    public var baseHost: String = ""
+    public var baseHost: String = "" {
+        didSet {
+            normalizedBaseHost = baseHost.lowercased()
+        }
+    }
 
     /// The URL schemes accepted by every registration, compared case-insensitively.
     ///
     /// The default, `nil`, accepts any scheme. Set this to `["https"]` to
     /// ignore the same paths delivered through other schemes.
-    public var allowedSchemes: Set<String>?
+    public var allowedSchemes: Set<String>? {
+        didSet {
+            normalizedSchemes = allowedSchemes.map { Set($0.map { $0.lowercased() }) }
+        }
+    }
 
     /// The handler for admitted URLs that no registration handles.
     ///
@@ -28,6 +36,15 @@ public struct PathwayRouter: PathwaysProviding {
 
     /// The registered handlers, in registration order
     private var handlers: [(id: PathwayRegistrationID, handler: any PathwayHandling)] = []
+
+    /// The lowercased hosts declared by host-specific registrations.
+    private var hosts: Set<String> = []
+
+    /// ``baseHost``, lowercased once rather than for each URL.
+    private var normalizedBaseHost = ""
+
+    /// ``allowedSchemes``, lowercased once rather than for each URL.
+    private var normalizedSchemes: Set<String>?
 
     /// Creates a routing center with no registered handlers and an empty base host.
     public init() {}
@@ -111,6 +128,9 @@ public struct PathwayRouter: PathwaysProviding {
     private mutating func append(_ handler: any PathwayHandling) -> PathwayRegistrationID {
         let id = PathwayRegistrationID()
         handlers.append((id, handler))
+        if let host = handler.host {
+            hosts.insert(host)
+        }
         return id
     }
 
@@ -181,16 +201,15 @@ public struct PathwayRouter: PathwaysProviding {
     /// Returns the handlers matching an admitted URL, most specific first,
     /// or `nil` when its scheme or host is rejected.
     private func candidates(for url: URL) -> Candidates? {
-        if let allowedSchemes {
-            guard let scheme = url.scheme?.lowercased(),
-                  allowedSchemes.contains(where: { $0.lowercased() == scheme }) else {
+        if let normalizedSchemes {
+            guard let scheme = url.scheme?.lowercased(), normalizedSchemes.contains(scheme) else {
                 return nil
             }
         }
 
         let host: String?
         if let urlHost = url.host?.lowercased(), !urlHost.isEmpty {
-            guard urlHost == baseHost.lowercased() || handlers.contains(where: { $0.handler.host == urlHost }) else {
+            guard urlHost == normalizedBaseHost || hosts.contains(urlHost) else {
                 return nil
             }
             host = urlHost
@@ -269,6 +288,7 @@ public struct PathwayRouter: PathwaysProviding {
     /// - Parameter registration: The identifier returned when registering.
     public mutating func unregister(_ registration: PathwayRegistrationID) {
         handlers.removeAll { $0.id == registration }
+        hosts = Set(handlers.compactMap(\.handler.host))
     }
 
     /// Removes every registered handler.
@@ -276,6 +296,7 @@ public struct PathwayRouter: PathwaysProviding {
     /// This does not change ``baseHost``, ``allowedSchemes``, or ``fallback``.
     public mutating func reset() {
         handlers.removeAll()
+        hosts.removeAll()
     }
 
     /// Returns the patterns declared by registered handlers.

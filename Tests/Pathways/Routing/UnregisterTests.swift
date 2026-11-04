@@ -31,6 +31,27 @@ import Testing
         #expect(try router.handle(#require(URL(string: "https://example.com/a"))) == false)
     }
 
+    @Test func aHostStaysAdmittedWhileAnotherRegistrationDeclaresIt() throws {
+        var router = PathwayRouter()
+        let first = router.register(host: "example.com", path: "/a") { _ in Issue.record("removed handler invoked") }
+        let second = router.register(host: "EXAMPLE.com", path: "/b") { _ in }
+        var hostless = 0
+        router.register(path: "/a") { _ in hostless += 1 }
+
+        router.unregister(first)
+        #expect(try router.handle(#require(URL(string: "https://example.com/a"))))
+
+        router.unregister(second)
+        #expect(try router.handle(#require(URL(string: "https://example.com/a"))) == false)
+        #expect(hostless == 1)
+
+        router.register(host: "example.com", path: "/b") { _ in }
+        router.reset()
+        router.register(path: "/a") { _ in hostless += 1 }
+        #expect(try router.handle(#require(URL(string: "https://example.com/a"))) == false)
+        #expect(hostless == 1)
+    }
+
     @Test func unknownOrRemovedIdentifiersAreIgnored() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"

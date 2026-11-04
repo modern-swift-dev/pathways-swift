@@ -66,6 +66,16 @@ import Testing
         #expect(try router.handle(#require(URL(string: address))) == expected)
     }
 
+    @Test func clearingAllowedSchemesAcceptsAnySchemeAgain() throws {
+        var router = PathwayRouter()
+        router.register(host: "example.com", path: "/a") { _ in }
+        router.allowedSchemes = ["https"]
+        #expect(try router.handle(#require(URL(string: "ftp://example.com/a"))) == false)
+
+        router.allowedSchemes = nil
+        #expect(try router.handle(#require(URL(string: "ftp://example.com/a"))))
+    }
+
     @Test func allowedSchemesApplyThroughProtocol() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.allowedSchemes = ["myapp"]
