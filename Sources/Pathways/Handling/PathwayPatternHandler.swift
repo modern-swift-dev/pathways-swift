@@ -50,15 +50,15 @@ struct PathwayPatternHandler<T: Pathway>: PathwayHandling {
     }
 
     /// Handle the URL using the callback. Throwing if the url could not be successfully decoded
-    @MainActor func handle(url: URL, components: [String]) throws -> PathwayHandlerResult {
-        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: url, pattern: T.pattern, components: components)
-        return try handler(result, PathwayRequest(url: url, supportFragmentParams: supportFragmentParams))
+    @MainActor func handle(_ parts: PathwayURLParts) throws -> PathwayHandlerResult {
+        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: parts, pattern: T.pattern)
+        return try handler(result, parts.request(supportFragmentParams: supportFragmentParams))
     }
 
     /// Handle the URL using the callback, awaiting it when it is asynchronous.
     /// Throwing if the url could not be successfully decoded
-    @MainActor func handle(url: URL, components: [String]) async throws -> PathwayHandlerResult {
-        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: url, pattern: T.pattern, components: components)
-        return await handler(result, PathwayRequest(url: url, supportFragmentParams: supportFragmentParams))
+    @MainActor func handle(_ parts: PathwayURLParts) async throws -> PathwayHandlerResult {
+        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: parts, pattern: T.pattern)
+        return await handler(result, parts.request(supportFragmentParams: supportFragmentParams))
     }
 }

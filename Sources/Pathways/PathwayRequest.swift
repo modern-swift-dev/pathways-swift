@@ -20,9 +20,13 @@ public struct PathwayRequest: Sendable, Equatable {
     /// standard query items.
     public let queryItems: [URLQueryItem]
 
-    init(url: URL, supportFragmentParams: Bool) {
+    init(url: URL, queryItems: [URLQueryItem]) {
         self.url = url
-        queryItems = url.pathwayQueryItems(supportFragmentParams: supportFragmentParams)
+        self.queryItems = queryItems
         parameters = queryItems.asDictionary
+    }
+
+    init(url: URL, supportFragmentParams: Bool) {
+        self = PathwayURLParts(url: url).request(supportFragmentParams: supportFragmentParams)
     }
 }

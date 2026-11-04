@@ -38,9 +38,9 @@ public final class PathwayDecoder: Sendable {
             throw PathwayError.notDecodable(key: nil, value: nil)
         }
 
-        let components = from.pathwayPathComponents
+        let parts = PathwayURLParts(url: from)
 
-        guard PathwayMatcher(pattern: decodableType.pattern, matching: .prefix).matches(components) else {
+        guard PathwayMatcher(pattern: decodableType.pattern, matching: .prefix).matches(parts.pathComponents) else {
             throw PathwayError.invalidURL
         }
 
@@ -48,18 +48,17 @@ public final class PathwayDecoder: Sendable {
             throw PathwayError.notDecodable(key: nil, value: nil)
         }
 
-        return try decodeMatched(type, from: from, pattern: decodableType.pattern, components: components)
+        return try decodeMatched(type, from: parts, pattern: decodableType.pattern)
     }
 
-    /// The router has already validated the pattern against these components
-    /// and admitted the URL's host, which may be absent.
-    func decodeMatched<T: Decodable>(_ type: T.Type, from: URL, pattern: String, components: [String]) throws -> T {
-        guard from.scheme != nil else {
+    /// The router has already validated the pattern against these path
+    /// components and admitted the URL's host, which may be absent.
+    func decodeMatched<T: Decodable>(_ type: T.Type, from parts: PathwayURLParts, pattern: String) throws -> T {
+        guard parts.url.scheme != nil else {
             throw PathwayError.notDecodable(key: nil, value: nil)
         }
 
-        let queryItems = URLComponents(url: from, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        let decoder = PathwayDecoderImpl(pattern: pattern, components: components, queryItems: queryItems)
+        let decoder = PathwayDecoderImpl(pattern: pattern, components: parts.pathComponents, queryItems: parts.queryItems)
         return try type.init(from: decoder)
     }
 }

@@ -144,11 +144,11 @@ public struct PathwayRouter: PathwaysProviding {
             guard !handler.isAsync else {
                 throw PathwayRouterError.asyncHandlerRequiresAsyncHandle
             }
-            if try handler.handle(url: url, components: candidates.components) == .handled {
+            if try handler.handle(candidates.parts) == .handled {
                 return true
             }
         }
-        return runFallback(for: url)
+        return runFallback(for: candidates.parts)
     }
 
     /// Handles a URL with the best matching registered handler, awaiting it
@@ -170,12 +170,12 @@ public struct PathwayRouter: PathwaysProviding {
             return false
         }
         for handler in candidates.handlers {
-            let result = try await handler.handle(url: url, components: candidates.components)
+            let result = try await handler.handle(candidates.parts)
             if result == .handled {
                 return true
             }
         }
-        return runFallback(for: url)
+        return runFallback(for: candidates.parts)
     }
 
     /// Returns the handlers matching an admitted URL, most specific first,
@@ -202,7 +202,7 @@ public struct PathwayRouter: PathwaysProviding {
             host = nil
         }
 
-        let components = url.pathwayPathComponents
+        let parts = PathwayURLParts(url: url)
         // Read each matcher once, because typed patterns are computed.
         var matches: [Match] = []
         for (_, handler) in handlers {
@@ -210,7 +210,7 @@ public struct PathwayRouter: PathwaysProviding {
                 continue
             }
             let matcher = handler.matcher
-            if matcher.matches(components) {
+            if matcher.matches(parts.pathComponents) {
                 matches.append(Match(handler: handler, matcher: matcher))
             }
         }
@@ -224,20 +224,20 @@ public struct PathwayRouter: PathwaysProviding {
             }
             return lhs.offset < rhs.offset
         }
-        return Candidates(components: components, handlers: ranked.map(\.element.handler))
+        return Candidates(parts: parts, handlers: ranked.map(\.element.handler))
     }
 
-    @MainActor private func runFallback(for url: URL) -> Bool {
+    @MainActor private func runFallback(for parts: PathwayURLParts) -> Bool {
         guard let fallback else {
             return false
         }
-        fallback(PathwayRequest(url: url, supportFragmentParams: false))
+        fallback(parts.request(supportFragmentParams: false))
         return true
     }
 
     /// The handlers matching a URL, most specific first.
     private struct Candidates {
-        let components: [String]
+        let parts: PathwayURLParts
         let handlers: [any PathwayHandling]
     }
 

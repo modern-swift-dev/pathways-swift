@@ -70,7 +70,7 @@ struct PatternMatchingOptimizationTests {
     }
 
     private func components(_ path: String) throws -> [String] {
-        try #require(URL(string: "https://localhost" + path)).pathwayPathComponents
+        try PathwayURLParts(url: #require(URL(string: "https://localhost" + path))).pathComponents
     }
 
     /// Escapes each component so the regex can distinguish separators from escaped slashes.

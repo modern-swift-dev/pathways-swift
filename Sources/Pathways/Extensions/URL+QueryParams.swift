@@ -2,17 +2,11 @@ import Foundation
 
 extension URL {
 
-    /// Standard query items followed, when supported, by fragment query items,
-    /// collected with a single URLComponents parse.
-    func pathwayQueryItems(supportFragmentParams: Bool) -> [URLQueryItem] {
-        guard let components = URLComponents(url: self, resolvingAgainstBaseURL: false) else {
-            return []
-        }
-        var items = components.queryItems ?? []
-        if supportFragmentParams {
-            Self.forEachFragmentParameter(in: components.percentEncodedFragment) { name, value in
-                items.append(URLQueryItem(name: name, value: value))
-            }
+    /// The query items following a fragment route, such as `#/route?a=1`.
+    static func pathwayFragmentQueryItems(in fragment: String?) -> [URLQueryItem] {
+        var items: [URLQueryItem] = []
+        forEachFragmentParameter(in: fragment) { name, value in
+            items.append(URLQueryItem(name: name, value: value))
         }
         return items
     }

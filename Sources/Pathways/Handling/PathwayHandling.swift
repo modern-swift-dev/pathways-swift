@@ -17,8 +17,8 @@ protocol PathwayHandling: Sendable {
     var isAsync: Bool { get }
 
     /// Execute the logic of a synchronous handler, reporting whether it handled the URL
-    @MainActor func handle(url: URL, components: [String]) throws -> PathwayHandlerResult
+    @MainActor func handle(_ parts: PathwayURLParts) throws -> PathwayHandlerResult
 
     /// Execute the logic of any handler, reporting whether it handled the URL
-    @MainActor func handle(url: URL, components: [String]) async throws -> PathwayHandlerResult
+    @MainActor func handle(_ parts: PathwayURLParts) async throws -> PathwayHandlerResult
 }

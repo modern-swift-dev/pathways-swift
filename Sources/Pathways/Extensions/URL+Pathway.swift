@@ -9,11 +9,7 @@ extension CharacterSet {
 extension URL {
 
     /// Split before decoding so escaped delimiters remain part of their value.
-    var pathwayPathComponents: [String] {
-        guard let urlComponents = URLComponents(url: self, resolvingAgainstBaseURL: true) else {
-            return []
-        }
-
+    static func pathwayPathComponents(of urlComponents: URLComponents) -> [String] {
         var path = urlComponents.percentEncodedPath
         if path.hasPrefix("//") {
             path.removeFirst()

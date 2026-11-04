@@ -45,12 +45,12 @@ struct PathwayPathHandler: PathwayHandling {
     }
 
     /// Handle the URL using the callback.
-    @MainActor func handle(url: URL, components _: [String]) throws -> PathwayHandlerResult {
-        try handler((), PathwayRequest(url: url, supportFragmentParams: supportFragmentParams))
+    @MainActor func handle(_ parts: PathwayURLParts) throws -> PathwayHandlerResult {
+        try handler((), parts.request(supportFragmentParams: supportFragmentParams))
     }
 
     /// Handle the URL using the callback, awaiting it when it is asynchronous.
-    @MainActor func handle(url: URL, components _: [String]) async throws -> PathwayHandlerResult {
-        await handler((), PathwayRequest(url: url, supportFragmentParams: supportFragmentParams))
+    @MainActor func handle(_ parts: PathwayURLParts) async throws -> PathwayHandlerResult {
+        await handler((), parts.request(supportFragmentParams: supportFragmentParams))
     }
 }
