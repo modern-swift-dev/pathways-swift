@@ -41,7 +41,8 @@ public protocol PathwaysProviding: Sendable {
     ///     matched and decoded.
     ///   - matching: The policy used to match the route.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the request's parameters and query items.
+    ///     fragment route into the request's parameters and query items, and decode
+    ///     the route's query fields from them.
     ///   - handler: The main-actor handler invoked with the decoded route and
     ///     the request. Return ``PathwayHandlerResult/declined`` to let the
     ///     next most specific matching registration handle the URL.
@@ -169,7 +170,8 @@ public extension PathwaysProviding {
     ///   - matching: The policy used to match the route. Defaults to
     ///     ``PathwayMatchPolicy/prefix``.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the request's parameters and query items. Defaults to
+    ///     fragment route into the request's parameters and query items, and decode
+    ///     the route's query fields from them. Defaults to
     ///     `false`.
     ///   - handler: The main-actor closure invoked with the decoded route and
     ///     the request. Return ``PathwayHandlerResult/declined`` to let the
@@ -202,7 +204,8 @@ public extension PathwaysProviding {
     ///   - matching: The policy used to match the route. Defaults to
     ///     ``PathwayMatchPolicy/prefix``.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the request's parameters and query items. Defaults to
+    ///     fragment route into the request's parameters and query items, and decode
+    ///     the route's query fields from them. Defaults to
     ///     `false`.
     ///   - handler: The main-actor closure invoked with the decoded route and
     ///     the request. Return ``PathwayHandlerResult/declined`` to let the
@@ -303,7 +306,8 @@ public extension PathwaysProviding {
     ///   - matching: The policy used to match the route. Defaults to
     ///     ``PathwayMatchPolicy/prefix``.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the request's parameters and query items. Defaults to
+    ///     fragment route into the request's parameters and query items, and decode
+    ///     the route's query fields from them. Defaults to
     ///     `false`.
     ///   - handler: The main-actor closure invoked with the decoded route and
     ///     the request. Return ``PathwayHandlerResult/declined`` to let the
@@ -340,7 +344,8 @@ public extension PathwaysProviding {
     ///   - matching: The policy used to match the route. Defaults to
     ///     ``PathwayMatchPolicy/prefix``.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the request's parameters and query items. Defaults to
+    ///     fragment route into the request's parameters and query items, and decode
+    ///     the route's query fields from them. Defaults to
     ///     `false`.
     ///   - handler: The main-actor closure invoked with the decoded route and
     ///     the request. Return ``PathwayHandlerResult/declined`` to let the
@@ -453,7 +458,8 @@ public extension PathwaysProviding {
     ///   - matching: The policy used to match the route. Defaults to
     ///     ``PathwayMatchPolicy/prefix``.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the handler's parameter dictionary. Defaults to
+    ///     fragment route into the handler's parameter dictionary, and decode the
+    ///     route's query fields from them. Defaults to
     ///     `false`.
     ///   - handler: The main-actor closure invoked with the decoded route and
     ///     URL parameters. The handler always handles the URL.
@@ -487,7 +493,8 @@ public extension PathwaysProviding {
     ///   - matching: The policy used to match the route. Defaults to
     ///     ``PathwayMatchPolicy/prefix``.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the handler's parameter dictionary. Defaults to
+    ///     fragment route into the handler's parameter dictionary, and decode the
+    ///     route's query fields from them. Defaults to
     ///     `false`.
     ///   - handler: The main-actor closure invoked with the decoded route and
     ///     URL parameters. The handler always handles the URL.

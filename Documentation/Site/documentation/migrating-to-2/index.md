@@ -334,6 +334,6 @@ These additions need no migration. See the [documentation hub](/docs/pathways-sw
 - Handlers can decline a URL, and a router-wide `fallback` handles URLs nothing else handles.
 - Asynchronous handlers and an async `handle(_:)`.
 - `unregister(_:)` removes a single registration.
-- Route models can decode and encode typed query parameters.
+- Route models can decode and encode typed query parameters, and typed registrations that support fragment parameters decode fields from them.
 - Custom-scheme URLs without a host can be routed.
 - `onOpenURL(routingTo:onError:)` routes URLs opened in a SwiftUI view hierarchy.

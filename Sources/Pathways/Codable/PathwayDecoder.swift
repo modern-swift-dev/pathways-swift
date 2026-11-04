@@ -49,13 +49,19 @@ public final class PathwayDecoder: Sendable {
             throw PathwayError.notDecodable(key: nil, value: nil)
         }
 
-        return try decodeMatched(type, from: parts, pattern: decodableType.pattern)
+        return try decodeMatched(type, from: parts, pattern: decodableType.pattern, supportFragmentParams: false)
     }
 
     /// The router has already validated the pattern against these path
     /// components and admitted the URL's scheme and host, which may be absent.
-    func decodeMatched<T: Decodable>(_ type: T.Type, from parts: PathwayURLParts, pattern: String) throws -> T {
-        let decoder = PathwayDecoderImpl(pattern: pattern, components: parts.pathComponents, queryItems: parts.queryItems)
+    /// With fragment parameters, a fragment value wins over a same-named
+    /// standard query value.
+    func decodeMatched<T: Decodable>(_ type: T.Type, from parts: PathwayURLParts, pattern: String, supportFragmentParams: Bool) throws -> T {
+        let decoder = PathwayDecoderImpl(
+            pattern: pattern,
+            components: parts.pathComponents,
+            queryItems: parts.queryItems(supportFragmentParams: supportFragmentParams)
+        )
         return try type.init(from: decoder)
     }
 }

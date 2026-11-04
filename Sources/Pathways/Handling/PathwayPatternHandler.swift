@@ -51,14 +51,14 @@ struct PathwayPatternHandler<T: Pathway>: PathwayHandling {
 
     /// Handle the URL using the callback. Throwing if the url could not be successfully decoded
     @MainActor func handle(_ parts: PathwayURLParts) throws -> PathwayHandlerResult {
-        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: parts, pattern: T.pattern)
+        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: parts, pattern: T.pattern, supportFragmentParams: supportFragmentParams)
         return try handler(result, parts.request(supportFragmentParams: supportFragmentParams))
     }
 
     /// Handle the URL using the callback, awaiting it when it is asynchronous.
     /// Throwing if the url could not be successfully decoded
     @MainActor func handle(_ parts: PathwayURLParts) async throws -> PathwayHandlerResult {
-        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: parts, pattern: T.pattern)
+        let result = try PathwayDecoder.shared.decodeMatched(T.self, from: parts, pattern: T.pattern, supportFragmentParams: supportFragmentParams)
         return await handler(result, parts.request(supportFragmentParams: supportFragmentParams))
     }
 }

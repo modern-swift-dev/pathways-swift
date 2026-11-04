@@ -64,7 +64,8 @@ public struct PathwayRouter: PathwaysProviding {
     ///     matched and decoded.
     ///   - matching: The policy used to match the route.
     ///   - supportFragmentParams: Whether to merge query items following a
-    ///     fragment route into the request's parameters and query items.
+    ///     fragment route into the request's parameters and query items, and decode
+    ///     the route's query fields from them.
     ///   - handler: The main-actor handler invoked with the decoded route and
     ///     the request. Return ``PathwayHandlerResult/declined`` to let the
     ///     next most specific matching registration handle the URL.
