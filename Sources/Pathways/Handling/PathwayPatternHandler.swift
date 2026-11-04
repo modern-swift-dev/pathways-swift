@@ -39,14 +39,6 @@ struct PathwayPatternHandler<T: Pathway>: PathwayHandling {
         self.handler = handler
     }
 
-    func canHandle(host candidateHost: String?, components: [String]) -> Bool {
-        if let host, candidateHost != host {
-            return false
-        }
-
-        return matcher.matches(components)
-    }
-
     var matcher: PathwayMatcher {
         let pattern = T.pattern
         // Computed pattern providers may change after registration.

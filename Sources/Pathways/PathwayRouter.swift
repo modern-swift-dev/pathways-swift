@@ -137,10 +137,10 @@ public struct PathwayRouter: PathwaysProviding {
     ///   ``PathwayHandlerResult/declined``, routing falls through to the next
     ///   handler in that order.
     @MainActor public func handle(_ url: URL) throws -> Bool {
-        guard var candidates = candidates(for: url) else {
+        guard let candidates = candidates(for: url) else {
             return false
         }
-        while let handler = candidates.next() {
+        for handler in candidates.handlers {
             guard !handler.isAsync else {
                 throw PathwayRouterError.asyncHandlerRequiresAsyncHandle
             }
@@ -166,19 +166,20 @@ public struct PathwayRouter: PathwaysProviding {
     /// - Throws: Any error thrown while decoding a matching typed route. A
     ///   decode error stops routing rather than falling through.
     @MainActor public func handle(_ url: URL) async throws -> Bool {
-        guard var candidates = candidates(for: url) else {
+        guard let candidates = candidates(for: url) else {
             return false
         }
-        while let handler = candidates.next() {
-            if try await handler.handle(url: url, components: candidates.components) == .handled {
+        for handler in candidates.handlers {
+            let result = try await handler.handle(url: url, components: candidates.components)
+            if result == .handled {
                 return true
             }
         }
         return runFallback(for: url)
     }
 
-    /// Returns the handlers matching an admitted URL, or `nil` when its
-    /// scheme or host is rejected.
+    /// Returns the handlers matching an admitted URL, most specific first,
+    /// or `nil` when its scheme or host is rejected.
     private func candidates(for url: URL) -> Candidates? {
         if let allowedSchemes {
             guard let scheme = url.scheme?.lowercased(),
@@ -202,10 +203,28 @@ public struct PathwayRouter: PathwaysProviding {
         }
 
         let components = url.pathwayPathComponents
-        return Candidates(
-            components: components,
-            remaining: handlers.map(\.handler).filter { $0.canHandle(host: host, components: components) }
-        )
+        // Read each matcher once, because typed patterns are computed.
+        var matches: [Match] = []
+        for (_, handler) in handlers {
+            if let handlerHost = handler.host, handlerHost != host {
+                continue
+            }
+            let matcher = handler.matcher
+            if matcher.matches(components) {
+                matches.append(Match(handler: handler, matcher: matcher))
+            }
+        }
+        // Equally specific handlers keep the first one registered.
+        let ranked = matches.enumerated().sorted { lhs, rhs in
+            if lhs.element.isMoreSpecific(than: rhs.element) {
+                return true
+            }
+            if rhs.element.isMoreSpecific(than: lhs.element) {
+                return false
+            }
+            return lhs.offset < rhs.offset
+        }
+        return Candidates(components: components, handlers: ranked.map(\.element.handler))
     }
 
     @MainActor private func runFallback(for url: URL) -> Bool {
@@ -216,21 +235,28 @@ public struct PathwayRouter: PathwaysProviding {
         return true
     }
 
-    /// Matching handlers, yielded most specific first.
+    /// The handlers matching a URL, most specific first.
     private struct Candidates {
         let components: [String]
-        var remaining: [any PathwayHandling]
+        let handlers: [any PathwayHandling]
+    }
 
-        /// Equally specific handlers keep the first one registered.
-        mutating func next() -> (any PathwayHandling)? {
-            var best: Int?
-            for index in remaining.indices {
-                if let current = best, !remaining[index].isMoreSpecific(than: remaining[current]) {
-                    continue
-                }
-                best = index
+    /// A handler that matched a URL, with the matcher it matched with.
+    private struct Match {
+        let handler: any PathwayHandling
+        let matcher: PathwayMatcher
+
+        /// Returns whether this match should win over another for the same URL.
+        ///
+        /// Equally specific patterns prefer a host-specific registration.
+        func isMoreSpecific(than other: Match) -> Bool {
+            if matcher.isMoreSpecific(than: other.matcher) {
+                return true
             }
-            return best.map { remaining.remove(at: $0) }
+            if other.matcher.isMoreSpecific(than: matcher) {
+                return false
+            }
+            return handler.host != nil && other.handler.host == nil
         }
     }
 
