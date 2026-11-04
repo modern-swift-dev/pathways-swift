@@ -21,6 +21,20 @@ struct DateFormatterOptimizationTests {
         #expect(abs(decoded.timeIntervalSince(millisecond)) < 0.000_5)
     }
 
+    @Test(arguments: [
+        (1_700_000_000.123, "2023-11-14T22:13:20.123Z"),
+        (1_700_000_000.0015, "2023-11-14T22:13:20.002Z"),
+        (1_700_000_000.9996, "2023-11-14T22:13:21.000Z"),
+        (-0.25, "1969-12-31T23:59:59.750Z")
+    ])
+    func fractionalSecondsAreRoundedToTheNearestMillisecond(interval: TimeInterval, expected: String) {
+        #expect(ISO8601DateFormatter.pathwayString(from: Date(timeIntervalSince1970: interval)) == expected)
+    }
+
+    @Test func fractionalAndOffsetFormsParse() {
+        #expect(ISO8601DateFormatter.pathwayDate(from: "2023-11-14T23:13:20.750+01:00") == Date(timeIntervalSince1970: 1_700_000_000.75))
+    }
+
     @Test func concurrentFormattingAndParsingPreservesEachDate() async {
         let succeeded = await withTaskGroup(of: Bool.self) { group in
             for index in 0 ..< 100 {
