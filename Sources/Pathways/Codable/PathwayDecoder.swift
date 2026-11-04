@@ -132,6 +132,23 @@ private final class PathwayDecoderImpl: Decoder {
         return value
     }
 
+    /// Accepts `true` and `false` in any case, `1` and `0`, and a valueless
+    /// flag such as `?debug`, which reads as `true`.
+    func decodeBool(for key: any CodingKey) throws -> Bool {
+        let value = try component(for: key)
+        switch value.lowercased() {
+            case "",
+                 "1",
+                 "true":
+                return true
+            case "0",
+                 "false":
+                return false
+            default:
+                throw PathwayError.notDecodable(key: key.stringValue, value: value)
+        }
+    }
+
     /// Reads a value that is not a primitive for a coding key.
     ///
     /// Dates use their ISO 8601 string form rather than their own Codable
@@ -198,7 +215,7 @@ private struct PathwayKeyedDecodingContainer<Key: CodingKey>: KeyedDecodingConta
     }
 
     func decode(_: Bool.Type, forKey key: Key) throws -> Bool {
-        try parent.rawDecode(for: key)
+        try parent.decodeBool(for: key)
     }
 
     func decode(_: String.Type, forKey key: Key) throws -> String {
@@ -289,11 +306,16 @@ private struct PathwaySingleValueDecodingContainer: SingleValueDecodingContainer
         self.parent = parent
     }
 
-    private func rawDecode<T: LosslessStringConvertible>() throws -> T {
-        if let key = codingPath.last {
-            return try parent.rawDecode(for: key)
+    /// The key of the field this value belongs to; a top-level value has none.
+    private func key() throws -> any CodingKey {
+        guard let key = codingPath.last else {
+            throw PathwayError.notFound(key: nil)
         }
-        throw PathwayError.notFound(key: nil)
+        return key
+    }
+
+    private func rawDecode<T: LosslessStringConvertible>() throws -> T {
+        try parent.rawDecode(for: key())
     }
 
     func decodeNil() -> Bool {
@@ -301,7 +323,7 @@ private struct PathwaySingleValueDecodingContainer: SingleValueDecodingContainer
     }
 
     func decode(_: Bool.Type) throws -> Bool {
-        try rawDecode()
+        try parent.decodeBool(for: key())
     }
 
     func decode(_: String.Type) throws -> String {

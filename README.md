@@ -166,7 +166,7 @@ let route = try PathwayDecoder.shared.decode(SearchRoute.self, from: url)
 // route.page == 2, route.campaign == "summer"
 ```
 
-Query fields support the same scalar types as placeholders. An optional field may be absent: it decodes as `nil`, and encoding omits it. A missing required field throws `PathwayError.notFound(key:)` naming the key. Unlike a path component, a query value may be empty, so `?campaign=` decodes as an empty string. When a name repeats, the last value wins. Typed handlers receive the model with its query fields populated; the query parameters are also still delivered to the handler.
+Query fields support the same scalar types as placeholders. An optional field may be absent: it decodes as `nil`, and encoding omits it. A missing required field throws `PathwayError.notFound(key:)` naming the key. Unlike a path component, a query value may be empty, so `?campaign=` decodes as an empty string. A `Bool` field accepts `true` and `false` in any case, `1` and `0`, and a valueless flag: `?debug` and `?debug=` decode as `true`. Encoding writes `true` or `false`. When a name repeats, the last value wins. Typed handlers receive the model with its query fields populated; the query parameters are also still delivered to the handler.
 
 ## Path-only routing
 

@@ -91,6 +91,35 @@ struct QueryFieldTests {
         #expect(try PathwayDecoder.shared.decode(TypedQueryRoute.self, from: url) == route)
     }
 
+    private struct FlagRoute: Pathway, Equatable {
+        static let pattern = "/flags/:pinned"
+        let pinned: Bool
+        var debug: Bool?
+    }
+
+    @Test(arguments: [
+        ("/flags/1?debug", FlagRoute(pinned: true, debug: true)),
+        ("/flags/TRUE?debug=", FlagRoute(pinned: true, debug: true)),
+        ("/flags/0?debug=False", FlagRoute(pinned: false, debug: false)),
+        ("/flags/false?debug=0", FlagRoute(pinned: false, debug: false)),
+        ("/flags/true", FlagRoute(pinned: true, debug: nil))
+    ])
+    private func boolFieldsAcceptFlagsAndNumbers(path: String, expected: FlagRoute) throws {
+        let url = try #require(URL(string: "https://localhost" + path))
+        #expect(try PathwayDecoder.shared.decode(FlagRoute.self, from: url) == expected)
+    }
+
+    @Test(arguments: ["yes", "2", "on"]) func otherBoolSpellingsNameTheKey(_ value: String) throws {
+        let url = try #require(URL(string: "https://localhost/flags/1?debug=\(value)"))
+        #expect(throws: PathwayError.notDecodable(key: "debug", value: value)) {
+            try PathwayDecoder.shared.decode(FlagRoute.self, from: url)
+        }
+    }
+
+    @Test func boolFieldsStillEncodeAsTrueOrFalse() throws {
+        #expect(try PathwayEncoder.shared.encode(FlagRoute(pinned: false, debug: true)) == "/flags/false?debug=true")
+    }
+
     @Test @MainActor func routedTypedHandlersReceiveQueryFields() throws {
         var router = PathwayRouter()
         var received: SearchRoute?
