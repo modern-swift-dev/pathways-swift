@@ -175,7 +175,7 @@ struct SingleValueContainerTests {
 
         func encode(to encoder: any Encoder) throws {
             var array = encoder.unkeyedContainer()
-            #expect(array.count == .zero)
+            #expect(array.count == 0)
             #expect(array.codingPath.isEmpty)
             switch kind {
                 case .encodeNil:
