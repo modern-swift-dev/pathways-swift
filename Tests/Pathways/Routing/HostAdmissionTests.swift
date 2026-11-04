@@ -66,6 +66,17 @@ import Testing
         #expect(try router.handle(#require(URL(string: address))) == expected)
     }
 
+    @Test(arguments: ["//example.com/a", "//example.com/products/42", "/a", "a"])
+    func urlsWithoutASchemeAreRejected(address: String) throws {
+        var router = PathwayRouter()
+        router.register(host: "example.com", path: "/a") { _ in Issue.record("path handler admitted a URL without a scheme") }
+        router.register(path: "/a") { _ in Issue.record("hostless handler admitted a URL without a scheme") }
+        router.register(host: "example.com", TestSingleFieldPathway.self) { _, _ in Issue.record("typed handler admitted a URL without a scheme") }
+        router.fallback = { _ in Issue.record("fallback ran for a URL without a scheme") }
+
+        #expect(try router.handle(#require(URL(string: address))) == false)
+    }
+
     @Test func clearingAllowedSchemesAcceptsAnySchemeAgain() throws {
         var router = PathwayRouter()
         router.register(host: "example.com", path: "/a") { _ in }

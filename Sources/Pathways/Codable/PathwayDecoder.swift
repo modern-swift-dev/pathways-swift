@@ -45,16 +45,16 @@ public final class PathwayDecoder: Sendable {
             throw PathwayError.invalidURL
         }
 
+        guard from.scheme != nil else {
+            throw PathwayError.notDecodable(key: nil, value: nil)
+        }
+
         return try decodeMatched(type, from: parts, pattern: decodableType.pattern)
     }
 
     /// The router has already validated the pattern against these path
-    /// components and admitted the URL's host, which may be absent.
+    /// components and admitted the URL's scheme and host, which may be absent.
     func decodeMatched<T: Decodable>(_ type: T.Type, from parts: PathwayURLParts, pattern: String) throws -> T {
-        guard parts.url.scheme != nil else {
-            throw PathwayError.notDecodable(key: nil, value: nil)
-        }
-
         let decoder = PathwayDecoderImpl(pattern: pattern, components: parts.pathComponents, queryItems: parts.queryItems)
         return try type.init(from: decoder)
     }

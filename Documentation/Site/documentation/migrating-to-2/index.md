@@ -134,6 +134,14 @@ The synchronous `handle(_:)` never skips an asynchronous handler: when it select
 
 **What to do:** **No action** for routers: the default, `nil`, accepts any scheme as before. To restrict routing, set `router.allowedSchemes = ["https"]`. Custom `PathwaysProviding` conformances must implement the new property (see below).
 
+### URLs without a scheme are rejected
+
+**What changed:** A URL without a scheme, such as `//example.com/a`, reached path handlers, while typed handlers threw a decode error for it. The router now rejects such URLs: `handle(_:)` returns `false` and the fallback does not run.
+
+**Why:** Every URL an app is asked to open has a scheme, and typed and path registrations should agree on which URLs they accept.
+
+**What to do:** Give the URL a scheme before routing it, for example by resolving it against your app's base URL.
+
 ### Hosts compare case-insensitively
 
 **What changed:** `https://EXAMPLE.com/a` was rejected for a registration on `example.com`. Registered hosts, `baseHost`, and incoming hosts are now compared case-insensitively, and `registeredHosts()` returns lowercased hosts.

@@ -21,9 +21,10 @@ public protocol PathwaysProviding: Sendable {
     ///
     /// The fallback receives the request when no registration matches the
     /// URL or every matching handler declines, so `handle(_:)` returns
-    /// `true`. It does not run for URLs rejected by ``allowedSchemes`` or
-    /// whose host is not admitted, nor after a decode error. Its request does
-    /// not include fragment parameters. `nil`, the default, disables it.
+    /// `true`. It does not run for URLs without a scheme, URLs rejected by
+    /// ``allowedSchemes``, or URLs whose host is not admitted, nor after a
+    /// decode error. Its request does not include fragment parameters. `nil`,
+    /// the default, disables it.
     var fallback: (@MainActor @Sendable (PathwayRequest) -> Void)? { get set }
 
     /// Registers a typed handler.
@@ -91,7 +92,8 @@ public protocol PathwaysProviding: Sendable {
     ///
     /// - Parameter url: The incoming URL to route.
     /// - Returns: `true` if a handler or the ``fallback`` handled the URL;
-    ///   otherwise, `false` when the URL scheme is not allowed, the URL host
+    ///   otherwise, `false` when the URL has no scheme or its scheme is not
+    ///   allowed, the URL host
     ///   is not registered, or no handler matches or every matching handler
     ///   declines and there is no fallback. A URL without a host, such as
     ///   `myapp:///products/42`, is considered only by hostless registrations,
@@ -120,7 +122,8 @@ public protocol PathwaysProviding: Sendable {
     ///
     /// - Parameter url: The incoming URL to route.
     /// - Returns: `true` if a handler or the ``fallback`` handled the URL;
-    ///   otherwise, `false` when the URL scheme is not allowed, the URL host
+    ///   otherwise, `false` when the URL has no scheme or its scheme is not
+    ///   allowed, the URL host
     ///   is not registered, or no handler matches or every matching handler
     ///   declines and there is no fallback.
     /// - Throws: Any error thrown while decoding a matching typed route. A
