@@ -146,6 +146,7 @@ struct PathwayErrorTests {
 
     @Test(arguments: [
         (PathwayError.notDecodable(key: "id", value: "abc"), #"Cannot decode key "id" from "abc"."#),
+        (.notDecodable(key: "id", value: nil), #"Cannot decode key "id"."#),
         (.notDecodable(key: nil, value: nil), "The value cannot be decoded as a route."),
         (.notEncodable(key: "name", value: ""), #"Cannot encode "" for key "name"."#),
         (.notEncodable(key: "id", value: nil), #"Cannot encode a value for key "id"."#),
