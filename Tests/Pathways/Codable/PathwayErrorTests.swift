@@ -142,7 +142,7 @@ struct PathwayErrorTests {
         (.notFound(key: "name"), #"No value for key "name"."#),
         (.notFound(key: nil), "No value for the requested key."),
         (.invalidURL, "The URL path does not match the route pattern."),
-        (.unsupported, "Pathways supports only flat Codable models; nested and unkeyed containers are unsupported.")
+        (.unsupported, "Pathways supports only flat Codable models; nested models are unsupported, and arrays only as query fields.")
     ])
     func errorsDescribeThemselves(error: PathwayError, description: String) {
         #expect(error.description == description)

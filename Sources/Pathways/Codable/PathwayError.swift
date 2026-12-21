@@ -44,7 +44,7 @@ public enum PathwayError: Error, Equatable, CustomStringConvertible {
     public var description: String {
         switch self {
             case .unsupported:
-                "Pathways supports only flat Codable models; nested and unkeyed containers are unsupported."
+                "Pathways supports only flat Codable models; nested models are unsupported, and arrays only as query fields."
             case let .notDecodable(key?, value?):
                 "Cannot decode key \"\(key)\" from \"\(value)\"."
             case let .notDecodable(key?, nil):

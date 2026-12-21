@@ -31,7 +31,8 @@ public final class PathwayEncoder: Sendable {
     ///   not provide a compatible pattern, leaves a placeholder unfilled
     ///   (including an omitted optional value), fills one with an empty value,
     ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it; throws
-    ///   ``PathwayError/unsupported`` for nested or unkeyed containers.
+    ///   ``PathwayError/unsupported`` for nested models and for arrays
+    ///   other than query fields.
     public func encode(_ value: some Encodable) throws -> String {
         guard let encodableType = value as? (any PathwayPatternProvider) else {
             throw PathwayError.notEncodable(key: nil, value: nil)
@@ -53,7 +54,8 @@ public final class PathwayEncoder: Sendable {
     ///   not provide a compatible pattern, leaves a placeholder unfilled
     ///   (including an omitted optional value), fills one with an empty value,
     ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it as a URL; throws
-    ///   ``PathwayError/unsupported`` for nested or unkeyed containers.
+    ///   ``PathwayError/unsupported`` for nested models and for arrays
+    ///   other than query fields.
     public func encode(_ value: some Encodable, relativeTo: URL) throws -> URL {
         let path = try encode(value)
         guard let url = URL(string: path, relativeTo: relativeTo) else {
