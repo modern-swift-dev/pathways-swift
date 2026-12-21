@@ -17,22 +17,24 @@ extension URL {
         if path.hasPrefix("/") {
             path.removeFirst()
         }
-        var components = path.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        var components = path.split(separator: "/", omittingEmptySubsequences: false)
         if components.last == "" {
             components.removeLast()
         }
+        return components.map(decoded)
+    }
 
-        if let fragment = urlComponents.percentEncodedFragment {
-            let route = fragment.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? ""
-            if !route.isEmpty {
-                components.append(contentsOf: ("#" + route).split(separator: "/", omittingEmptySubsequences: false).map(String.init))
-            }
+    /// The components of a fragment route, the first of which keeps its `#`.
+    static func pathwayFragmentComponents(of urlComponents: URLComponents) -> [String] {
+        guard let route = urlComponents.percentEncodedFragment?
+            .split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first, !route.isEmpty else {
+            return []
         }
+        return ("#" + route).split(separator: "/", omittingEmptySubsequences: false).map(decoded)
+    }
 
-        for index in components.indices {
-            components[index] = components[index].removingPercentEncoding ?? components[index]
-        }
-        return components
+    private static func decoded(_ component: Substring) -> String {
+        String(component).removingPercentEncoding ?? String(component)
     }
 
 }

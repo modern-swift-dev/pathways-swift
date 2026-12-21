@@ -51,16 +51,29 @@ struct PathwayMatcher: Sendable {
     private let components: [Component]
     private let matching: PathwayMatchPolicy
 
+    /// Whether the pattern names a fragment route, as `/callback/#complete` does.
+    private let includesFragment: Bool
+
     /// Creates a matcher whose `:` components are placeholders.
     init(pattern: String, matching: PathwayMatchPolicy) {
-        components = pattern.split(separator: "/").map { $0.hasPrefix(":") ? .placeholder : .literal(String($0)) }
+        let parts = pattern.split(separator: "/")
+        components = parts.map { $0.hasPrefix(":") ? .placeholder : .literal(String($0)) }
+        includesFragment = parts.contains { $0.hasPrefix("#") }
         self.matching = matching
     }
 
     /// Creates a matcher whose components are all literals.
     init(path: String, matching: PathwayMatchPolicy) {
-        components = path.split(separator: "/").map { .literal(String($0)) }
+        let parts = path.split(separator: "/")
+        components = parts.map { .literal(String($0)) }
+        includesFragment = parts.contains { $0.hasPrefix("#") }
         self.matching = matching
+    }
+
+    /// Matches the URL's path, and its fragment only when the pattern names a
+    /// fragment route, so an anchor such as `/products/42#reviews` is ignored.
+    func matches(_ parts: PathwayURLParts) -> Bool {
+        matches(includesFragment ? parts.pathAndFragmentComponents : parts.pathComponents)
     }
 
     func matches(_ pathComponents: [String]) -> Bool {

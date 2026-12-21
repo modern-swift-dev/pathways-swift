@@ -27,7 +27,8 @@ import Testing
 
     @Test func partsSplitPathQueryAndFragmentInOneParse() throws {
         let parts = try PathwayURLParts(url: #require(URL(string: "https://example.com/a/b%2Fc?x=1&x=2#/route/d?y=3")))
-        #expect(parts.pathComponents == ["a", "b/c", "#", "route", "d"])
+        #expect(parts.pathComponents == ["a", "b/c"])
+        #expect(parts.pathAndFragmentComponents == ["a", "b/c", "#", "route", "d"])
         #expect(parts.queryItems == [URLQueryItem(name: "x", value: "1"), URLQueryItem(name: "x", value: "2")])
         #expect(parts.fragmentQueryItems == [URLQueryItem(name: "y", value: "3")])
         #expect(parts.queryItems(supportFragmentParams: true).map(\.name) == ["x", "x", "y"])

@@ -6,8 +6,11 @@ struct PathwayURLParts {
     /// The URL as passed to `handle(_:)`.
     let url: URL
 
-    /// The decoded path components, followed by a fragment route's components.
+    /// The decoded path components.
     let pathComponents: [String]
+
+    /// The decoded path components, followed by a fragment route's components.
+    let pathAndFragmentComponents: [String]
 
     /// The standard query items, in URL order.
     let queryItems: [URLQueryItem]
@@ -22,6 +25,7 @@ struct PathwayURLParts {
         let written = url.baseURL == nil ? resolved : URLComponents(url: url, resolvingAgainstBaseURL: false)
         self.url = url
         pathComponents = resolved.map(URL.pathwayPathComponents) ?? []
+        pathAndFragmentComponents = pathComponents + (resolved.map(URL.pathwayFragmentComponents) ?? [])
         queryItems = written?.queryItems ?? []
         fragmentQueryItems = URL.pathwayFragmentQueryItems(in: written?.percentEncodedFragment)
     }

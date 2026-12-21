@@ -235,7 +235,7 @@ public struct PathwayRouter: PathwaysProviding {
                 continue
             }
             let matcher = handler.matcher
-            if matcher.matches(parts.pathComponents) {
+            if matcher.matches(parts) {
                 matches.append(Match(handler: handler, matcher: matcher))
             }
         }

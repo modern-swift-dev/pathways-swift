@@ -41,7 +41,7 @@ public final class PathwayDecoder: Sendable {
 
         let parts = PathwayURLParts(url: from)
 
-        guard PathwayMatcher(pattern: decodableType.pattern, matching: .prefix).matches(parts.pathComponents) else {
+        guard PathwayMatcher(pattern: decodableType.pattern, matching: .prefix).matches(parts) else {
             throw PathwayError.invalidURL
         }
 
@@ -59,7 +59,7 @@ public final class PathwayDecoder: Sendable {
     func decodeMatched<T: Decodable>(_ type: T.Type, from parts: PathwayURLParts, pattern: String, supportFragmentParams: Bool) throws -> T {
         let decoder = PathwayDecoderImpl(
             pattern: pattern,
-            components: parts.pathComponents,
+            components: parts.pathAndFragmentComponents,
             queryItems: parts.queryItems(supportFragmentParams: supportFragmentParams)
         )
         return try type.init(from: decoder)

@@ -126,6 +126,14 @@ The synchronous `handle(_:)` never skips an asynchronous handler: when it select
 
 **What to do:** Review routes whose patterns overlap. If the wrong handler runs, make the intended one more specific, for example with a literal component or `matching: .exact`.
 
+### Anchors do not affect matching
+
+**What changed:** A URL's fragment always counted as extra path components, so `/products#top` matched `/products/:id` with `id` set to `#top`, and `/products/42#reviews` failed exact matching. The fragment now takes part in matching only for a pattern that names a fragment route, such as `/callback/#complete`.
+
+**Why:** Web links often carry an anchor that has nothing to do with the route.
+
+**What to do:** Nothing, unless a placeholder was meant to receive the fragment. In that case name the fragment route in the pattern.
+
 ### Schemes can be restricted
 
 **What changed:** The router ignored the URL scheme, so `ftp://example.com/a` reached the same handler as `https://example.com/a`. Routers gain `allowedSchemes`, compared case-insensitively. URLs whose scheme is not listed are rejected: `handle(_:)` returns `false` and the fallback does not run.
