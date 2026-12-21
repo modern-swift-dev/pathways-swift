@@ -188,6 +188,8 @@ router.register(host: "example.com", path: "/settings", matching: .exact) { quer
 }
 ```
 
+Register a home route with `matching: .exact`. With prefix matching, `/` matches every path on its host, so unknown links open the home screen and never reach the [fallback](#fallback).
+
 Exact matching also applies to typed routes. With either policy, each `:` placeholder matches exactly one non-empty path component.
 
 When several registrations match a URL, the most specific one runs. At the first path component where two patterns differ, a literal beats a `:` placeholder, so `/products/featured` wins over `/products/:productID`. Otherwise the longer pattern wins, then exact matching beats prefix matching, then a host-specific registration beats a hostless one. Equally specific registrations keep the first one registered. When the selected handler declines the URL, routing falls through to the next registration in that order.
