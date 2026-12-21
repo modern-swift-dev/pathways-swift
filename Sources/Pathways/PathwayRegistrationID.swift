@@ -8,5 +8,9 @@ import Foundation
 public struct PathwayRegistrationID: Hashable, Sendable {
     private let rawValue = UUID()
 
-    init() {}
+    /// Creates a distinct identifier.
+    ///
+    /// Routers create identifiers when registering, so only a custom
+    /// ``PathwaysProviding`` router needs this.
+    public init() {}
 }

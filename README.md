@@ -282,6 +282,8 @@ router.register(host: "example.com", path: "/search") { request in
 
 When fragment parameters are enabled for the registration, the fragment's query items follow the standard ones.
 
+To unit test a request handler, create the request it would receive with `PathwayRequest(url:)`.
+
 ### Declining a URL
 
 A request handler can decide at runtime that it cannot handle a URL, for example while a feature flag is off. Return `.declined` and the router tries the next most specific matching registration; return `.handled` to stop:

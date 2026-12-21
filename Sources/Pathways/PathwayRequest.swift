@@ -26,7 +26,16 @@ public struct PathwayRequest: Sendable, Equatable {
         parameters = queryItems.asDictionary
     }
 
-    init(url: URL, supportFragmentParams: Bool) {
+    /// Creates the request a router delivers for a URL.
+    ///
+    /// Use this to call a request handler from a test, or to build requests in
+    /// a custom ``PathwaysProviding`` router.
+    ///
+    /// - Parameters:
+    ///   - url: The URL being routed.
+    ///   - supportFragmentParams: Whether to include query items following a
+    ///     fragment route. Defaults to `false`.
+    public init(url: URL, supportFragmentParams: Bool = false) {
         self = PathwayURLParts(url: url).request(supportFragmentParams: supportFragmentParams)
     }
 }
