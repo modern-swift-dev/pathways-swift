@@ -118,30 +118,18 @@ struct PathwayErrorTests {
 
     @Test func callersCanMatchTheKindWithoutInspectingDetails() throws {
         let url = try #require(URL(string: "https://localhost/user/abc"))
-        let decodeError = #expect(throws: PathwayError.self) {
-            try PathwayDecoder.shared.decode(TestSingleFieldPathway.self, from: url)
-        }
-        let encodeError = #expect(throws: PathwayError.self) {
-            try PathwayEncoder.shared.encode(NameRoute(name: ""))
-        }
-        let missingError = #expect(throws: PathwayError.self) {
-            try PathwayDecoder.shared.decode(MissingPlaceholderRoute.self, from: #require(URL(string: "https://localhost/users/1")))
-        }
-
-        switch decodeError {
-            case .notDecodable:
-                break
-            default:
-                Issue.record("Expected notDecodable, got \(String(describing: decodeError))")
-        }
-        guard case .notEncodable = encodeError else {
-            Issue.record("Expected notEncodable, got \(String(describing: encodeError))")
-            return
-        }
-        guard case .notFound = missingError else {
-            Issue.record("Expected notFound, got \(String(describing: missingError))")
-            return
-        }
+        do {
+            _ = try PathwayDecoder.shared.decode(TestSingleFieldPathway.self, from: url)
+            Issue.record("Expected notDecodable")
+        } catch PathwayError.notDecodable {}
+        do {
+            _ = try PathwayEncoder.shared.encode(NameRoute(name: ""))
+            Issue.record("Expected notEncodable")
+        } catch PathwayError.notEncodable {}
+        do {
+            _ = try PathwayDecoder.shared.decode(MissingPlaceholderRoute.self, from: #require(URL(string: "https://localhost/users/1")))
+            Issue.record("Expected notFound")
+        } catch PathwayError.notFound {}
     }
 
     @Test(arguments: [
