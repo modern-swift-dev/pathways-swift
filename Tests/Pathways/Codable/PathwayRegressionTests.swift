@@ -96,6 +96,29 @@ struct PathwayRegressionTests {
         let id: String
     }
 
+    private struct EscapedLiteralRoute: Pathway {
+        static let pattern = "/my products/100%/what?/a#b/:id"
+        let id: Int
+    }
+
+    private struct EscapedFragmentRoute: Pathway {
+        static let pattern = "/callback/#all done?/#2/:id"
+        let id: String
+    }
+
+    @Test func literalComponentsAreEscapedAndRoundTrip() throws {
+        let base = try #require(URL(string: "https://localhost"))
+        let route = EscapedLiteralRoute(id: 7)
+        #expect(try PathwayEncoder.shared.encode(route) == "/my%20products/100%25/what%3F/a%23b/7")
+        let url = try #require(try PathwayEncoder.shared.encode(route, relativeTo: base))
+        #expect(try PathwayDecoder.shared.decode(EscapedLiteralRoute.self, from: url).id == 7)
+
+        let fragment = EscapedFragmentRoute(id: "a/b")
+        #expect(try PathwayEncoder.shared.encode(fragment) == "/callback/#all%20done%3F/%232/a%2Fb")
+        let fragmentURL = try #require(try PathwayEncoder.shared.encode(fragment, relativeTo: base))
+        #expect(try PathwayDecoder.shared.decode(EscapedFragmentRoute.self, from: fragmentURL).id == "a/b")
+    }
+
     @Test(arguments: ["/user//type/a", "/user/1/type/", "/user/1/type"]) func missingComponentsThrow(_ path: String) throws {
         let url = try #require(URL(string: "https://localhost" + path))
         #expect(throws: (any Error).self) {

@@ -252,6 +252,14 @@ if case .notFound(let key) = error as? PathwayError {
 
 **What to do:** Validate values before encoding, or catch the error.
 
+### Literal components are escaped when encoding
+
+**What changed:** A pattern's literal components were written as declared, so `/my products/:id` encoded to a path with a space and `/what?/:id` to one that read as a query. They are now percent-encoded; the `#` that opens a fragment route is kept.
+
+**Why:** Encoding must produce a valid path that decodes back to the same model.
+
+**What to do:** Declare literals unescaped, as matching has always compared them. If you declared one percent-encoded for the encoder, such as `/my%20products`, write `/my products`.
+
 ### Dates keep fractional seconds
 
 **What changed:** Dates were encoded without fractional seconds, so they did not round-trip, and decoding rejected timestamps such as `2026-01-01T00:00:00.123Z`. Dates are now rounded to the nearest millisecond: those with a fractional part encode with milliseconds, those that round to a whole second keep the short form, and decoding accepts both. Encoding a date outside the years 0000 through 9999, or one that is not finite, throws `PathwayError.notEncodable(key:value:)`.

@@ -6,7 +6,7 @@ import Foundation
 /// Encodes flat ``PathwayPatternProvider`` values as URL paths.
 ///
 /// The encoder substitutes the pattern's `:` placeholders with the Codable
-/// values and percent-encodes values used in path components. Coding keys
+/// values and percent-encodes them and the pattern's literal components. Coding keys
 /// that are not pattern placeholders are written as query items, in encoding
 /// order.
 ///
@@ -144,14 +144,25 @@ private class PathwayEncoderImpl: Encoder {
 
     init(pattern: String) {
         self.pattern = pattern.split(separator: "/").map { String($0) }
+        // The first component starting with "#" opens the fragment route.
+        let fragmentIndex = self.pattern.firstIndex { $0.hasPrefix("#") }
         // Reverse order lets each encoded key consume its first remaining
         // placeholder in constant time without searching substituted values.
         for index in self.pattern.indices.reversed() {
             let component = self.pattern[index]
             if component.hasPrefix(":") {
                 placeholderIndices[String(component.dropFirst()), default: []].append(index)
+            } else if index == fragmentIndex {
+                self.pattern[index] = "#" + Self.escapedLiteral(component.dropFirst())
+            } else {
+                self.pattern[index] = Self.escapedLiteral(component[...])
             }
         }
+    }
+
+    /// Literals are declared unescaped, as the matcher compares them.
+    private static func escapedLiteral(_ literal: Substring) -> String {
+        literal.addingPercentEncoding(withAllowedCharacters: .pathwayComponentAllowed) ?? String(literal)
     }
 
     func container<Key: CodingKey>(keyedBy _: Key.Type) -> KeyedEncodingContainer<Key> {

@@ -127,6 +127,8 @@ Patterns contain literal path components and named placeholders:
 /teams/:teamID/members/:memberID
 ```
 
+Declare literals unescaped, as in `/my products/:id`; encoding percent-encodes them.
+
 The model stays flat and each placeholder maps to a Codable key:
 
 ```swift
