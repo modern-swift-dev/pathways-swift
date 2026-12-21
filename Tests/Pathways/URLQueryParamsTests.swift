@@ -31,7 +31,12 @@ import Testing
 
         let params = PathwayRequest(url: url, supportFragmentParams: true).parameters
 
-        #expect(params == ["valid": "yes", "flag": "", "empty": ""])
+        #expect(params == ["valid": "yes", "flag": "", "empty": "", "too": "many=parts"])
+    }
+
+    @Test func fragmentValuesKeepEqualsSignsLikeQueryValues() throws {
+        let url = try #require(URL(string: "https://example.com/path?query=YWI=&q2=a==#section?token=YWI=&t2=a=="))
+        #expect(PathwayRequest(url: url, supportFragmentParams: true).parameters == ["query": "YWI=", "q2": "a==", "token": "YWI=", "t2": "a=="])
     }
 
     @Test(arguments: [false, true]) func valuelessParametersAreEmptyStrings(_ supportFragmentParams: Bool) throws {
@@ -69,7 +74,7 @@ import Testing
                 )
             )
         let expected = supportFragmentParams
-            ? ["duplicate": "fragmentLast", "deleted": "", "empty": "", "missing": "", "token": "fragment"]
+            ? ["duplicate": "fragmentLast", "deleted": "", "empty": "", "missing": "", "token": "fragment", "too": "many=parts"]
             : ["duplicate": "last", "deleted": "", "empty": "", "token": "query"]
         #expect(PathwayRequest(url: url, supportFragmentParams: supportFragmentParams).parameters == expected)
     }

@@ -185,6 +185,14 @@ router.register(host: "example.com", path: "/search") { request in
 }
 ```
 
+### Fragment values keep equals signs
+
+**What changed:** A fragment parameter whose value contains `=`, such as `#complete?token=YWI=`, was dropped. It is now split at the first `=`, like a query parameter.
+
+**Why:** Tokens are often Base64 and end in `=` padding.
+
+**What to do:** **No action.**
+
 ## Codable models
 
 ### Fields that are not placeholders map to query parameters

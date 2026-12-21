@@ -17,12 +17,12 @@ extension URL {
         }
         let query = fragment[fragment.index(after: separator)...]
         for pair in query.split(separator: "&") {
-            // A name without "=" is a flag without a value.
+            // A name without "=" is a flag without a value. Any further "=",
+            // such as Base64 padding, belongs to the value.
             let equals = pair.firstIndex(of: "=") ?? pair.endIndex
             let encodedName = pair[..<equals]
             let encodedValue = equals == pair.endIndex ? nil : pair[pair.index(after: equals)...]
-            guard !encodedName.isEmpty, encodedValue?.contains("=") != true,
-                  let name = String(encodedName).removingPercentEncoding else {
+            guard !encodedName.isEmpty, let name = String(encodedName).removingPercentEncoding else {
                 continue
             }
             guard let encodedValue else {
