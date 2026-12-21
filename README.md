@@ -208,7 +208,9 @@ Other registrations, including those for the same pattern, keep working. Unregis
 
 ## Hosts and schemes
 
-Hosts are compared case-insensitively. Every scheme is accepted by default; restrict it when the same path must not be reachable through another scheme:
+Hosts are compared case-insensitively, against the form that `URL.host` reports. Register a host without its port, so `localhost` rather than `localhost:8080`, and an internationalized host in its ASCII form, so `xn--mnchen-3ya.de` rather than `münchen.de`. Other spellings never match.
+
+Every scheme is accepted by default; restrict it when the same path must not be reachable through another scheme:
 
 ```swift
 router.allowedSchemes = ["https"]
