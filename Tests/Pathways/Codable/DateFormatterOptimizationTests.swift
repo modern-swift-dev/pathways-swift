@@ -17,7 +17,7 @@ struct DateFormatterOptimizationTests {
         #expect(ISO8601DateFormatter.pathwayDate(from: "2023-11-14T22:13:20.750Z") == exact)
 
         let millisecond = Date(timeIntervalSince1970: 1_700_000_000.123)
-        let decoded = try #require(ISO8601DateFormatter.pathwayDate(from: ISO8601DateFormatter.pathwayString(from: millisecond)))
+        let decoded = try #require(ISO8601DateFormatter.pathwayString(from: millisecond).flatMap(ISO8601DateFormatter.pathwayDate))
         #expect(abs(decoded.timeIntervalSince(millisecond)) < 0.000_5)
     }
 
@@ -42,7 +42,7 @@ struct DateFormatterOptimizationTests {
                 group.addTask {
                     let date = Date(timeIntervalSince1970: 1_700_000_000 + Double(index) / 4)
                     let string = ISO8601DateFormatter.pathwayString(from: date)
-                    return ISO8601DateFormatter.pathwayDate(from: string) == date
+                    return string.flatMap(ISO8601DateFormatter.pathwayDate) == date
                 }
             }
             for await success in group where !success {

@@ -6,12 +6,20 @@ extension ISO8601DateFormatter {
     private static let wholeSecondStyle = Date.ISO8601FormatStyle()
     private static let fractionalStyle = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
 
+    /// Seconds since 1970 for the years 0000 through 9999, the only ones that
+    /// ISO 8601 writes without a prior agreement on extra digits.
+    private static let fourDigitYears = -62_167_219_200.0 ..< 253_402_300_800.0
+
     /// Rounds to the nearest millisecond. Dates that round to a whole second
-    /// keep the short form; other dates keep milliseconds.
-    static func pathwayString(from date: Date) -> String {
+    /// keep the short form; other dates keep milliseconds. Returns `nil`
+    /// for a date outside ``fourDigitYears``, including one that is not finite.
+    static func pathwayString(from date: Date) -> String? {
         // Format styles truncate fractional seconds, so round to milliseconds
         // here and append them to the whole-second form, which ends in "Z".
         let milliseconds = (date.timeIntervalSince1970 * 1000).rounded()
+        guard fourDigitYears.contains(milliseconds / 1000) else {
+            return nil
+        }
         let seconds = (milliseconds / 1000).rounded(.down)
         let whole = wholeSecondStyle.format(Date(timeIntervalSince1970: seconds))
         let fraction = Int(milliseconds - seconds * 1000)

@@ -27,6 +27,19 @@ struct PathwayRegressionTests {
         #expect(try PathwayDecoder.shared.decode(DateRoute.self, from: url).date == date)
     }
 
+    @Test(arguments: [Double.nan, .infinity, -.infinity, .greatestFiniteMagnitude, 1e30, 253_402_300_800, -62_167_219_201])
+    func datesWithoutAFourDigitYearThrow(_ interval: Double) {
+        #expect(throws: PathwayError.notEncodable(key: "date", value: "\(interval)")) {
+            try PathwayEncoder.shared.encode(DateRoute(date: Date(timeIntervalSince1970: interval)))
+        }
+    }
+
+    @Test(arguments: [Date.distantPast, .distantFuture, Date(timeIntervalSince1970: 253_402_300_799), Date(timeIntervalSince1970: -62_167_219_200)])
+    func datesAtTheEdgesRoundTrip(_ date: Date) throws {
+        let url = try #require(try URL(string: "https://localhost" + PathwayEncoder.shared.encode(DateRoute(date: date))))
+        #expect(try PathwayDecoder.shared.decode(DateRoute.self, from: url).date == date)
+    }
+
     private struct StringRoute: Pathway {
         static let pattern = "/user/:id"
         let id: String

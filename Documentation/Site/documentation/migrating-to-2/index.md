@@ -246,7 +246,7 @@ if case .notFound(let key) = error as? PathwayError {
 
 ### Dates keep fractional seconds
 
-**What changed:** Dates were encoded without fractional seconds, so they did not round-trip, and decoding rejected timestamps such as `2026-01-01T00:00:00.123Z`. Dates are now rounded to the nearest millisecond: those with a fractional part encode with milliseconds, those that round to a whole second keep the short form, and decoding accepts both.
+**What changed:** Dates were encoded without fractional seconds, so they did not round-trip, and decoding rejected timestamps such as `2026-01-01T00:00:00.123Z`. Dates are now rounded to the nearest millisecond: those with a fractional part encode with milliseconds, those that round to a whole second keep the short form, and decoding accepts both. Encoding a date outside the years 0000 through 9999, or one that is not finite, throws `PathwayError.notEncodable(key:value:)`.
 
 **Why:** A decoded date should equal the encoded one.
 

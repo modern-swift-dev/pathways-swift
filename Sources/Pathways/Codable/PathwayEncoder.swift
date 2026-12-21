@@ -118,7 +118,10 @@ private class PathwayEncoderImpl: Encoder {
         if let value = value as? UUID {
             try value.uuidString.encode(to: self)
         } else if let value = value as? Date {
-            try ISO8601DateFormatter.pathwayString(from: value).encode(to: self)
+            guard let string = ISO8601DateFormatter.pathwayString(from: value) else {
+                throw PathwayError.notEncodable(key: codingPath.last?.stringValue, value: "\(value.timeIntervalSince1970)")
+            }
+            try string.encode(to: self)
         } else {
             try value.encode(to: self)
         }
