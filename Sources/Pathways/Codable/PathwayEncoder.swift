@@ -29,8 +29,8 @@ public final class PathwayEncoder: Sendable {
     ///   query string when the value has non-placeholder fields.
     /// - Throws: ``PathwayError/notEncodable(key:value:)`` when `value` does
     ///   not provide a compatible pattern, leaves a placeholder unfilled
-    ///   (including an omitted optional value), fills one with an empty or
-    ///   explicit `nil` value, or cannot be represented by it; throws
+    ///   (including an omitted optional value), fills one with an empty value,
+    ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it; throws
     ///   ``PathwayError/unsupported`` for nested or unkeyed containers.
     public func encode(_ value: some Encodable) throws -> String {
         guard let encodableType = value as? (any PathwayPatternProvider) else {
@@ -51,8 +51,8 @@ public final class PathwayEncoder: Sendable {
     /// - Returns: The resolved URL, or `nil` when Foundation cannot construct it.
     /// - Throws: ``PathwayError/notEncodable(key:value:)`` when `value` does
     ///   not provide a compatible pattern, leaves a placeholder unfilled
-    ///   (including an omitted optional value), fills one with an empty or
-    ///   explicit `nil` value, or cannot be represented by it; throws
+    ///   (including an omitted optional value), fills one with an empty value,
+    ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it; throws
     ///   ``PathwayError/unsupported`` for nested or unkeyed containers.
     public func encode(_ value: some Encodable, relativeTo: URL) throws -> URL? {
         let path = try encode(value)
@@ -90,8 +90,9 @@ private class PathwayEncoderImpl: Encoder {
             try appendQueryItem(key: key, value: value)
             return
         }
-        // An empty component would produce a path the decoder cannot match.
-        guard !value.isEmpty,
+        // An empty component would produce a path the decoder cannot match,
+        // and URL resolution removes the dot segments "." and "..".
+        guard !["", ".", ".."].contains(value),
               let index = placeholderIndices[key]?.last,
               let encoded = value.addingPercentEncoding(withAllowedCharacters: .pathwayComponentAllowed) else {
             throw PathwayError.notEncodable(key: key, value: value)

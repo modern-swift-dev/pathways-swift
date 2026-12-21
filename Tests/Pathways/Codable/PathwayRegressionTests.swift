@@ -117,7 +117,7 @@ struct PathwayRegressionTests {
         #expect(received == "a/b?c#d")
     }
 
-    @Test(arguments: ["a/b", "a?b", "a#b", "a%20b", "hello world", "é/你好", "a&b=c"])
+    @Test(arguments: ["a/b", "a?b", "a#b", "a%20b", "hello world", "é/你好", "a&b=c", "...", "a..b", "../a"])
     @MainActor func stringRoundTripsPreserveComponentBoundaries(_ value: String) throws {
         let base = try #require(URL(string: "https://localhost"))
         let url = try #require(try PathwayEncoder.shared.encode(StringRoute(id: value), relativeTo: base))
@@ -130,6 +130,16 @@ struct PathwayRegressionTests {
         }
         #expect(try router.handle(url))
         #expect(received == value)
+    }
+
+    @Test(arguments: [".", ".."]) func dotSegmentsCannotFillAPlaceholder(_ value: String) throws {
+        let base = try #require(URL(string: "https://localhost"))
+        #expect(throws: PathwayError.notEncodable(key: "id", value: value)) {
+            try PathwayEncoder.shared.encode(StringRoute(id: value))
+        }
+        #expect(throws: PathwayError.notEncodable(key: "id", value: value)) {
+            try PathwayEncoder.shared.encode(StringRoute(id: value), relativeTo: base)
+        }
     }
 
     @Test func slashIsEncodedInsideAPlaceholder() throws {

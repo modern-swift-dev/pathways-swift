@@ -236,9 +236,9 @@ if case .notFound(let key) = error as? PathwayError {
 
 **What to do:** Flatten nested models into the route.
 
-### Empty values and explicit nil cannot be encoded
+### Empty values, dot segments, and explicit nil cannot be encoded
 
-**What changed:** Encoding an empty string produced a path such as `/names/` that the decoder rejects, and an explicit `nil` wrote the text `nil` into the path. Both now throw `PathwayError.notEncodable(key:value:)`.
+**What changed:** Encoding an empty string produced a path such as `/names/` that the decoder rejects, and an explicit `nil` wrote the text `nil` into the path. A placeholder value of `.` or `..` produced a path that URL resolution collapses into a different route. All of them now throw `PathwayError.notEncodable(key:value:)`.
 
 **Why:** Encoding must not produce a path that does not decode back to the same model.
 
