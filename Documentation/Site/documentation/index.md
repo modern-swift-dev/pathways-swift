@@ -76,6 +76,6 @@ Supported values
 
 ## Keep route models flat.
 
-Pathways supports strings, booleans, integers, floating-point values, raw-value Codable enums, UUIDs, and ISO 8601 dates. Nested keyed containers and optional path segments are not supported, and arrays are supported only as query fields.
+Pathways supports strings, booleans, integers, floating-point values, raw-value Codable enums, UUIDs, URLs, and ISO 8601 dates. Nested keyed containers, including `Decimal`, and optional path segments are not supported, and arrays are supported only as query fields.
 
 Model fields that are not pattern placeholders map to same-named query parameters: optional ones may be absent, encoding writes them as query items, and array fields collect every repeated item. Fragment parameters are experimental and require an explicit registration option.

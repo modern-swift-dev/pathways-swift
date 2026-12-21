@@ -116,11 +116,13 @@ private class PathwayEncoderImpl: Encoder {
 
     /// Writes a value that is not a primitive under the current coding key.
     ///
-    /// UUIDs and dates use their string forms rather than their own Codable
-    /// representations.
+    /// UUIDs, URLs, and dates use their string forms rather than their own
+    /// Codable representations.
     func encodeNested(_ value: some Encodable) throws {
         if let value = value as? UUID {
             try value.uuidString.encode(to: self)
+        } else if let value = value as? URL {
+            try value.absoluteString.encode(to: self)
         } else if let value = value as? Date {
             guard let string = ISO8601DateFormatter.pathwayString(from: value) else {
                 throw PathwayError.notEncodable(key: codingPath.last?.stringValue, value: "\(value.timeIntervalSince1970)")

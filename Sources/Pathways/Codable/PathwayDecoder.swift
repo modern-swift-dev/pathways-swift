@@ -167,8 +167,8 @@ private final class PathwayDecoderImpl: Decoder {
 
     /// Reads a value that is not a primitive for a coding key.
     ///
-    /// Dates use their ISO 8601 string form rather than their own Codable
-    /// representation.
+    /// Dates and URLs use their string forms rather than their own Codable
+    /// representations.
     func decodeNested<T: Decodable>(_ type: T.Type, for key: any CodingKey) throws -> T {
         if T.self == Date.self {
             let component = try component(for: key)
@@ -176,6 +176,14 @@ private final class PathwayDecoderImpl: Decoder {
                 throw PathwayError.notDecodable(key: key.stringValue, value: component)
             }
             return date
+        }
+        if T.self == URL.self {
+            let component = try component(for: key)
+            // Some Foundation versions accept an empty URL string.
+            guard !component.isEmpty, let url = URL(string: component) as? T else {
+                throw PathwayError.notDecodable(key: key.stringValue, value: component)
+            }
+            return url
         }
 
         do {

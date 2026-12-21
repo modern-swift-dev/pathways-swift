@@ -228,9 +228,10 @@ struct PathwayRegressionTests {
         let inner: Inner
     }
 
-    private struct URLRoute: Pathway {
-        static let pattern = "/link/:relative"
-        let link: URL
+    /// Foundation encodes a decimal as a nested model.
+    private struct DecimalRoute: Pathway {
+        static let pattern = "/price/:amount"
+        let amount: Decimal
     }
 
     @Test func nestedModelsAreUnsupportedForDecodingAndEncoding() throws {
@@ -241,9 +242,12 @@ struct PathwayRegressionTests {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(NestedRoute(inner: Inner(id: "abc")))
         }
-        let link = try #require(URL(string: "https://localhost/link/abc"))
+        let price = try #require(URL(string: "https://localhost/price/1.5"))
         #expect(throws: PathwayError.unsupported) {
-            try PathwayDecoder.shared.decode(URLRoute.self, from: link)
+            try PathwayDecoder.shared.decode(DecimalRoute.self, from: price)
+        }
+        #expect(throws: PathwayError.unsupported) {
+            try PathwayEncoder.shared.encode(DecimalRoute(amount: 1.5))
         }
     }
 }

@@ -145,7 +145,7 @@ struct MemberRoute: Pathway {
 }
 ```
 
-Supported scalar values include strings, booleans, integer and floating-point types, raw-value Codable enums, UUIDs, and ISO 8601 dates with millisecond precision. Dates outside the years 0000 through 9999 throw when encoded. Nested values are not supported, and arrays only as query fields.
+Supported scalar values include strings, booleans, integer and floating-point types, raw-value Codable enums, UUIDs, URLs, and ISO 8601 dates with millisecond precision. Dates outside the years 0000 through 9999 throw when encoded. Nested values are not supported, including `Decimal`, which Foundation encodes as a nested model. Arrays are supported only as query fields.
 
 ### Query fields
 

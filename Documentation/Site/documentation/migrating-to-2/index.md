@@ -379,5 +379,6 @@ These additions need no migration. See the [documentation hub](/docs/pathways-sw
 - Route models can decode and encode typed query parameters, and typed registrations that support fragment parameters decode fields from them.
 - Custom-scheme URLs without a host can be routed.
 - Array query fields decode every repeated query item and encode one item per element.
+- `URL` fields decode from and encode to their string form.
 - `Bool` fields accept `1` and `0`, `true` and `false` in any case, and valueless flags such as `?debug`.
 - `onOpenURL(routingTo:onError:)` routes URLs opened in a SwiftUI view hierarchy.
