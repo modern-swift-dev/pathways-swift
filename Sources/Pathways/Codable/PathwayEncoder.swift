@@ -48,15 +48,18 @@ public final class PathwayEncoder: Sendable {
     ///   - value: A flat Encodable value that also conforms to
     ///     ``PathwayPatternProvider``.
     ///   - relativeTo: The base URL used to resolve the encoded path.
-    /// - Returns: The resolved URL, or `nil` when Foundation cannot construct it.
+    /// - Returns: The resolved URL.
     /// - Throws: ``PathwayError/notEncodable(key:value:)`` when `value` does
     ///   not provide a compatible pattern, leaves a placeholder unfilled
     ///   (including an omitted optional value), fills one with an empty value,
-    ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it; throws
+    ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it as a URL; throws
     ///   ``PathwayError/unsupported`` for nested or unkeyed containers.
-    public func encode(_ value: some Encodable, relativeTo: URL) throws -> URL? {
+    public func encode(_ value: some Encodable, relativeTo: URL) throws -> URL {
         let path = try encode(value)
-        return URL(string: path, relativeTo: relativeTo)
+        guard let url = URL(string: path, relativeTo: relativeTo) else {
+            throw PathwayError.notEncodable(key: nil, value: path)
+        }
+        return url
     }
 }
 

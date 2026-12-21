@@ -74,7 +74,7 @@ struct QueryFieldTests {
     func encodedURLsRoundTrip(_ campaign: String) throws {
         let route = SearchRoute(category: "a/b", campaign: campaign, page: 3, sort: .descending)
         let base = try #require(URL(string: "https://localhost"))
-        let url = try #require(try PathwayEncoder.shared.encode(route, relativeTo: base))
+        let url = try PathwayEncoder.shared.encode(route, relativeTo: base)
         #expect(try PathwayDecoder.shared.decode(SearchRoute.self, from: url) == route)
     }
 

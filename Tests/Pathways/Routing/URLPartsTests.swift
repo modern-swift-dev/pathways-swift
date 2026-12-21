@@ -11,7 +11,7 @@ import Testing
 
     @Test func relativeURLsFromTheEncoderRouteWithTheirQuery() throws {
         let base = try #require(URL(string: "https://example.com/ignored?base=1"))
-        let url = try #require(try PathwayEncoder.shared.encode(SearchRoute(category: "books", page: 2), relativeTo: base))
+        let url = try PathwayEncoder.shared.encode(SearchRoute(category: "books", page: 2), relativeTo: base)
         var router = PathwayRouter()
         router.baseHost = "example.com"
         var received: (SearchRoute, [String: String])?
