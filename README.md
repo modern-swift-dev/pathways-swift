@@ -34,7 +34,7 @@ try router.handle(url)
 
 ## Requirements
 
-- Swift 6.0 or newer
+- Swift 6.4 or newer
 - macOS 13 or newer
 - iOS 16 or newer
 - tvOS 16 or newer
@@ -55,7 +55,7 @@ Or add the package in `Package.swift`:
 dependencies: [
     .package(
         url: "https://github.com/modern-swift-dev/pathways-swift.git",
-        from: "2.0.0"
+        from: "2.1.0"
     )
 ]
 ```
