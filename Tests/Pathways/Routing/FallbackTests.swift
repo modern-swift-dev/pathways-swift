@@ -53,7 +53,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: address))) == false)
     }
 
-    @Test func `fallback does not run after a decode error`() throws {
+    @Test func `fallback does not run after a decode error`() {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.fallback = { _ in Issue.record("fallback ran after a decode error") }

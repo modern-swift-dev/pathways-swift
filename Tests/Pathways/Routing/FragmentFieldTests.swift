@@ -31,7 +31,7 @@ import Testing
         #expect(route == CallbackRoute(token: "fragment", state: "kept"))
     }
 
-    @Test func `fragment parameters are ignored without the option`() throws {
+    @Test func `fragment parameters are ignored without the option`() {
         #expect(throws: PathwayError.notFound(key: "token")) {
             try route("https://example.com/callback#complete?token=abc", supportFragmentParams: false)
         }

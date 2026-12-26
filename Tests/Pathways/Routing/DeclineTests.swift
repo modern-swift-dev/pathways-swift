@@ -78,7 +78,7 @@ import Testing
         #expect(visited == ["dictionary [\"x\": \"1\"]", "typed 1"])
     }
 
-    @Test func `decode errors still throw after a decline`() throws {
+    @Test func `decode errors still throw after a decline`() {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.register(path: "/v/abc") { _ in .declined }

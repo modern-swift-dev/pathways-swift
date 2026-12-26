@@ -100,7 +100,7 @@ struct EncoderOptimizationTests {
         let value = "first"
     }
 
-    @Test func `every repeated placeholder must be filled`() throws {
+    @Test func `every repeated placeholder must be filled`() {
         #expect(throws: PathwayError.notEncodable(key: "value", value: nil)) {
             try PathwayEncoder.shared.encode(PartiallyFilledRoute())
         }
@@ -126,7 +126,7 @@ struct EncoderOptimizationTests {
         let values: [Int]
     }
 
-    @Test(arguments: [[], [1, 2]]) func `arrays throw instead of crashing`(_ values: [Int]) throws {
+    @Test(arguments: [[], [1, 2]]) func `arrays throw instead of crashing`(_ values: [Int]) {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(ArrayRoute(values: values))
         }
@@ -165,7 +165,7 @@ struct EncoderOptimizationTests {
         }
     }
 
-    @Test(arguments: UnsupportedRoute.Kind.allCases) private func `unsupported containers throw instead of crashing`(_ kind: UnsupportedRoute.Kind) throws {
+    @Test(arguments: UnsupportedRoute.Kind.allCases) private func `unsupported containers throw instead of crashing`(_ kind: UnsupportedRoute.Kind) {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(UnsupportedRoute(kind: kind))
         }
@@ -176,7 +176,7 @@ struct EncoderOptimizationTests {
         let name: String
     }
 
-    @Test func `empty values throw because they cannot be decoded`() throws {
+    @Test func `empty values throw because they cannot be decoded`() {
         #expect(throws: PathwayError.notEncodable(key: "name", value: "")) {
             try PathwayEncoder.shared.encode(NameRoute(name: ""))
         }
@@ -210,7 +210,7 @@ struct EncoderOptimizationTests {
         }
     }
 
-    @Test(arguments: [false, true]) func `explicit nil throws instead of encoding text`(singleValue: Bool) throws {
+    @Test(arguments: [false, true]) func `explicit nil throws instead of encoding text`(singleValue: Bool) {
         #expect(throws: PathwayError.notEncodable(key: "id", value: nil)) {
             try PathwayEncoder.shared.encode(NilRoute(singleValue: singleValue))
         }

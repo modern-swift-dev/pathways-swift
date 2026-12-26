@@ -65,7 +65,7 @@ struct ArrayFieldTests {
         let values: [[Int]]
     }
 
-    @Test func `placeholder and nested arrays are unsupported`() throws {
+    @Test func `placeholder and nested arrays are unsupported`() {
         #expect(throws: PathwayError.unsupported) {
             try PathwayDecoder.shared.decode(PlaceholderArrayRoute.self, from: #require(URL(string: "https://localhost/values/1")))
         }
@@ -153,7 +153,7 @@ struct ArrayFieldTests {
     }
 
     @Test(arguments: [ManualArrayRoute.Kind.nested, .nestedArray, .superclass])
-    func `nested containers inside arrays are unsupported`(_ kind: ManualArrayRoute.Kind) throws {
+    func `nested containers inside arrays are unsupported`(_ kind: ManualArrayRoute.Kind) {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(ManualArrayRoute(kind: kind))
         }

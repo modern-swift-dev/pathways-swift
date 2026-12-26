@@ -78,7 +78,7 @@ import Testing
         }
     }
 
-    @Test func `synchronous handle throws when the selected handler is async`() throws {
+    @Test func `synchronous handle throws when the selected handler is async`() {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.fallback = { _ in Issue.record("fallback ran instead of throwing") }
@@ -93,7 +93,7 @@ import Testing
         }
     }
 
-    @Test func `synchronous handle throws when fall through reaches an async handler`() throws {
+    @Test func `synchronous handle throws when fall through reaches an async handler`() {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []

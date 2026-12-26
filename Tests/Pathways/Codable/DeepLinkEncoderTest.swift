@@ -4,7 +4,7 @@ import Testing
 
 @Suite(.serialized) struct PathwayEncoderTests {
 
-    @Test func `invalid encoding`() throws {
+    @Test func `invalid encoding`() {
         let encoder = PathwayEncoder()
         #expect(throws: (any Error).self) {
             try encoder.encode(TestInvalidPathway(id: 1))
