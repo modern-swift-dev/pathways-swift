@@ -35,3 +35,14 @@ jobs:
           swift run --package-path Examples/RoutingCenter
       - name: Run benchmarks
         run: swift run -c release --package-path Benchmarks
+
+  # The oldest toolchain that Package.swift and the README promise to support.
+  minimum-swift:
+    runs-on: ubuntu-24.04
+    container: swift:6.4
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify Swift 6.4
+        run: swift --version | grep -F 'Swift version 6.4'
+      - name: Test
+        run: swift test
