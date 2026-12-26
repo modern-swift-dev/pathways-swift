@@ -4,7 +4,7 @@ import Testing
 
 /// Imports Pathways without `@testable`, as an app or a custom router does.
 struct PublicInitializerTests {
-    @Test func requestsMatchTheOnesARouterDelivers() throws {
+    @Test func `requests match the ones a router delivers`() throws {
         let url = try #require(URL(string: "https://localhost/search?q=a&q=b&debug#done?token=c"))
 
         let request = PathwayRequest(url: url)
@@ -14,7 +14,7 @@ struct PublicInitializerTests {
         #expect(PathwayRequest(url: url, supportFragmentParams: true).parameters["token"] == "c")
     }
 
-    @Test func registrationIdentifiersAreDistinct() {
+    @Test func `registration identifiers are distinct`() {
         #expect(PathwayRegistrationID() != PathwayRegistrationID())
     }
 }

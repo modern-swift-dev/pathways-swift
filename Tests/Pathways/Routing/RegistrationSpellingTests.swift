@@ -27,7 +27,7 @@ import Testing
         "https://localhost/h"
     ]
 
-    @Test func everySpellingRoutesOnTheConcreteRouter() throws {
+    @Test func `every spelling routes on the concrete router`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var typed: [Int] = []
@@ -59,7 +59,7 @@ import Testing
         #expect(router.registeredPatterns().count == 16)
     }
 
-    @Test func everySpellingRoutesThroughTheProtocol() throws {
+    @Test func `every spelling routes through the protocol`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var paths: [String] = []
@@ -89,7 +89,7 @@ import Testing
         #expect(router.registeredPatterns().count == 16)
     }
 
-    @Test func optionalHostSelectsHostSpecificOrHostlessRegistration() throws {
+    @Test func `optional host selects host specific or hostless registration`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         let hosts: [String?] = ["host.example", nil]
@@ -107,7 +107,7 @@ import Testing
         #expect(selected == ["host.example", "hostless"])
     }
 
-    @Test func fragmentParametersFollowTheRegistrationFlag() throws {
+    @Test func `fragment parameters follow the registration flag`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         var received: [[String: String]] = []
         router.register(host: "localhost", path: "/on", supportFragmentParams: true) { received.append($0) }

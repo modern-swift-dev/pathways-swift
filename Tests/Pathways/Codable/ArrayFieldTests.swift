@@ -16,18 +16,18 @@ struct ArrayFieldTests {
         var flag: [Bool]?
     }
 
-    @Test func repeatedQueryItemsDecodeInURLOrder() throws {
+    @Test func `repeated query items decode in URL order`() throws {
         let url = try #require(URL(string: "https://localhost/filter/books?tag=b&page=1&tag=a&tab=search&tab=home&flag&flag=0&tag="))
         let route = try PathwayDecoder.shared.decode(FilterRoute.self, from: url)
         #expect(route == FilterRoute(category: "books", tag: ["b", "a", ""], page: [1], tab: [.search, .home], flag: [true, false]))
     }
 
-    @Test func absentArraysAreEmptyOrNil() throws {
+    @Test func `absent arrays are empty or nil`() throws {
         let url = try #require(URL(string: "https://localhost/filter/books"))
         #expect(try PathwayDecoder.shared.decode(FilterRoute.self, from: url) == FilterRoute(category: "books"))
     }
 
-    @Test func arraysRoundTripAsRepeatedQueryItems() throws {
+    @Test func `arrays round trip as repeated query items`() throws {
         let route = try FilterRoute(
             category: "books",
             tag: ["a b", "&"],
@@ -48,7 +48,7 @@ struct ArrayFieldTests {
     }
 
     @Test(arguments: [("page=1&page=two", "page", "two"), ("tab=home&tab=away", "tab", "away"), ("at=never", "at", "never")])
-    func malformedElementsNameTheKeyAndValue(query: String, key: String, value: String) throws {
+    func `malformed elements name the key and value`(query: String, key: String, value: String) throws {
         let url = try #require(URL(string: "https://localhost/filter/books?\(query)"))
         #expect(throws: PathwayError.notDecodable(key: key, value: value)) {
             try PathwayDecoder.shared.decode(FilterRoute.self, from: url)
@@ -65,7 +65,7 @@ struct ArrayFieldTests {
         let values: [[Int]]
     }
 
-    @Test func placeholderAndNestedArraysAreUnsupported() throws {
+    @Test func `placeholder and nested arrays are unsupported`() throws {
         #expect(throws: PathwayError.unsupported) {
             try PathwayDecoder.shared.decode(PlaceholderArrayRoute.self, from: #require(URL(string: "https://localhost/values/1")))
         }
@@ -153,7 +153,7 @@ struct ArrayFieldTests {
     }
 
     @Test(arguments: [ManualArrayRoute.Kind.nested, .nestedArray, .superclass])
-    func nestedContainersInsideArraysAreUnsupported(_ kind: ManualArrayRoute.Kind) throws {
+    func `nested containers inside arrays are unsupported`(_ kind: ManualArrayRoute.Kind) throws {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(ManualArrayRoute(kind: kind))
         }
@@ -162,7 +162,7 @@ struct ArrayFieldTests {
         }
     }
 
-    @Test func arrayElementsAreNeverNilAndCannotEncodeNil() throws {
+    @Test func `array elements are never nil and cannot encode nil`() throws {
         #expect(throws: PathwayError.notEncodable(key: "values", value: nil)) {
             try PathwayEncoder.shared.encode(ManualArrayRoute(kind: .nilElement))
         }
@@ -170,14 +170,14 @@ struct ArrayFieldTests {
         #expect(try PathwayDecoder.shared.decode(ManualArrayRoute.self, from: url).kind == .nilElement)
     }
 
-    @Test func readingPastTheLastElementNamesTheKey() throws {
+    @Test func `reading past the last element names the key`() throws {
         #expect(try PathwayEncoder.shared.encode(ManualArrayRoute(kind: .pastEnd)) == "/manual?kind=pastEnd&values=only")
         #expect(throws: PathwayError.notFound(key: "values")) {
             try PathwayDecoder.shared.decode(ManualArrayRoute.self, from: #require(URL(string: "https://localhost/manual?values=pastEnd")))
         }
     }
 
-    @MainActor @Test func routedArraysIncludeFragmentParameters() throws {
+    @MainActor @Test func `routed arrays include fragment parameters`() throws {
         struct CallbackRoute: Pathway {
             static let pattern = "/callback/#done"
             let scope: [String]

@@ -4,7 +4,7 @@ import Testing
 
 @Suite(.serialized) struct PathwayDecoderTests {
 
-    @Test func invalidDecoding() throws {
+    @Test func `invalid decoding`() throws {
         let url = try #require(URL(string: "https://localhost:8080/user/666"))
 
         let decoder = PathwayDecoder()
@@ -13,19 +13,19 @@ import Testing
         }
     }
 
-    @Test func hostlessURLsDecodeLikeTheRouterDecodesThem() throws {
+    @Test func `hostless URLs decode like the router decodes them`() throws {
         let url = try #require(URL(string: "myapp:///user/666"))
         #expect(try PathwayDecoder().decode(TestSingleFieldPathway.self, from: url).id == 666)
     }
 
-    @Test func urlsWithoutASchemeDoNotDecode() throws {
+    @Test func `urls without a scheme do not decode`() throws {
         let url = try #require(URL(string: "/user/666"))
         #expect(throws: PathwayError.notDecodable(key: nil, value: nil)) {
             try PathwayDecoder().decode(TestSingleFieldPathway.self, from: url)
         }
     }
 
-    @Test func decoding1Value() throws {
+    @Test func `decoding 1 value`() throws {
         let url = try #require(URL(string: "https://localhost:8080/user/666"))
 
         let decoder = PathwayDecoder()
@@ -33,7 +33,7 @@ import Testing
         #expect(result.id == 666)
     }
 
-    @Test func decoding2Value() throws {
+    @Test func `decoding 2 value`() throws {
         let url = try #require(URL(string: "https://localhost:8080/user/666/picture/\(UInt64.max)"))
 
         let decoder = PathwayDecoder()
@@ -42,7 +42,7 @@ import Testing
         #expect(result.pictureId == UInt64.max)
     }
 
-    @Test func decoding2ValueString() throws {
+    @Test func `decoding 2 value string`() throws {
         let url = try #require(URL(string: "https://localhost:8080/user/666/type/admin"))
 
         let decoder = PathwayDecoder()
@@ -51,7 +51,7 @@ import Testing
         #expect(result.type == "admin")
     }
 
-    @Test func decoding2ValueEnum() throws {
+    @Test func `decoding 2 value enum`() throws {
         let url = try #require(URL(string: "https://localhost:8080/user/666/type/admin"))
 
         let decoder = PathwayDecoder()
@@ -60,7 +60,7 @@ import Testing
         #expect(result.type == .admin)
     }
 
-    @Test func decodingAll() throws {
+    @Test func `decoding all`() throws {
         let url = try #require(URL(string: "https://localhost:8080/1/2/3/4/5/6/7/8/9/10/1.25/10.25/true/t/admin"))
 
         let decoder = PathwayDecoder()

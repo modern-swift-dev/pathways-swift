@@ -8,7 +8,7 @@ import Testing
         let id: Int
     }
 
-    @Test func declinedURLFallsThroughInPrecedenceOrder() throws {
+    @Test func `declined URL falls through in precedence order`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []
@@ -33,7 +33,7 @@ import Testing
         #expect(visited == ["host literal", "literal", "typed", "prefix"])
     }
 
-    @Test func equallySpecificRegistrationsFallThroughInRegistrationOrder() throws {
+    @Test func `equally specific registrations fall through in registration order`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [Int] = []
@@ -48,7 +48,7 @@ import Testing
         #expect(visited == [1, 2, 3])
     }
 
-    @Test func handleReturnsFalseWhenEveryMatchDeclines() throws {
+    @Test func `handle returns false when every match declines`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var visited = 0
@@ -65,7 +65,7 @@ import Testing
         #expect(visited == 2)
     }
 
-    @Test func dictionaryHandlersCountAsHandled() throws {
+    @Test func `dictionary handlers count as handled`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []
@@ -78,7 +78,7 @@ import Testing
         #expect(visited == ["dictionary [\"x\": \"1\"]", "typed 1"])
     }
 
-    @Test func decodeErrorsStillThrowAfterADecline() throws {
+    @Test func `decode errors still throw after a decline`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.register(path: "/v/abc") { _ in .declined }
@@ -93,7 +93,7 @@ import Testing
         }
     }
 
-    @Test func resultHandlersRegisterThroughEverySpelling() throws {
+    @Test func `result handlers register through every spelling`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []

@@ -35,13 +35,13 @@ struct DecoderLookupTests {
         let value: String
     }
 
-    @Test func wideRoutesDecodeEveryKey() throws {
+    @Test func `wide routes decode every key`() throws {
         let values = (0 ..< 128).map { "value\($0)" }
         let url = try #require(URL(string: "https://localhost/" + values.joined(separator: "/")))
         #expect(try PathwayDecoder.shared.decode(WideRoute.self, from: url).values == values)
     }
 
-    @Test func duplicatePlaceholdersKeepTheFirstValue() throws {
+    @Test func `duplicate placeholders keep the first value`() throws {
         let url = try #require(URL(string: "https://localhost/first/second"))
         #expect(try PathwayDecoder.shared.decode(DuplicateRoute.self, from: url).value == "first")
         let emptyFirst = try #require(URL(string: "https://localhost///second"))

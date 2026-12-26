@@ -10,7 +10,7 @@ import Testing
     }
 
     @Test(arguments: [PathwayMatchPolicy.prefix, .exact], [false, true])
-    func anchorsDoNotAffectMatching(_ matching: PathwayMatchPolicy, _ supportFragmentParams: Bool) throws {
+    func `anchors do not affect matching`(_ matching: PathwayMatchPolicy, _ supportFragmentParams: Bool) throws {
         var router = PathwayRouter()
         var visited: [String] = []
         router.register(host: "localhost", path: "/products", matching: matching, supportFragmentParams: supportFragmentParams) { _ in
@@ -26,14 +26,14 @@ import Testing
         #expect(visited == ["list", "42", "42"])
     }
 
-    @Test func anchorsDoNotFillPlaceholders() throws {
+    @Test func `anchors do not fill placeholders`() throws {
         let url = try #require(URL(string: "https://localhost/products#top"))
         #expect(throws: PathwayError.invalidURL) {
             try PathwayDecoder.shared.decode(ProductRoute.self, from: url)
         }
     }
 
-    @Test func fragmentRoutesBeatTheirPath() throws {
+    @Test func `fragment routes beat their path`() throws {
         var router = PathwayRouter()
         var visited: [String] = []
         router.register(host: "localhost", path: "/callback") { _ in visited.append("path") }

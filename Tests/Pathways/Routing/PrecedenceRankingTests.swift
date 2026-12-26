@@ -25,7 +25,7 @@ import Testing
     }
 
     @Test(arguments: [false, true])
-    func declinedURLsVisitEveryMatchInPrecedenceOrder(reversed: Bool) throws {
+    func `declined URLs visit every match in precedence order`(reversed: Bool) throws {
         var router = PathwayRouter()
         router.baseHost = "example.com"
         var visited: [String] = []

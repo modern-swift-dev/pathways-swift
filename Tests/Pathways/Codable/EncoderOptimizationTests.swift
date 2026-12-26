@@ -40,7 +40,7 @@ struct EncoderOptimizationTests {
         }
     }
 
-    @Test func siblingsAndErrorsDoNotAccumulateCodingPaths() throws {
+    @Test func `siblings and errors do not accumulate coding paths`() throws {
         #expect(try PathwayEncoder.shared.encode(InspectedRoute()) == "/42/first/second?missing=missing")
     }
 
@@ -50,7 +50,7 @@ struct EncoderOptimizationTests {
         let second = "value"
     }
 
-    @Test func encodedValuesAreNotTreatedAsPlaceholders() throws {
+    @Test func `encoded values are not treated as placeholders`() throws {
         #expect(try PathwayEncoder.shared.encode(PlaceholderValueRoute()) == "/:second/value")
     }
 
@@ -71,7 +71,7 @@ struct EncoderOptimizationTests {
         }
     }
 
-    @Test func repeatedPlaceholdersAreConsumedInPatternOrder() throws {
+    @Test func `repeated placeholders are consumed in pattern order`() throws {
         #expect(try PathwayEncoder.shared.encode(RepeatedPlaceholderRoute()) == "/1/2")
     }
 
@@ -80,7 +80,7 @@ struct EncoderOptimizationTests {
         let id: String?
     }
 
-    @Test func omittedOptionalPlaceholderThrowsForBothEncodingOverloads() throws {
+    @Test func `omitted optional placeholder throws for both encoding overloads`() throws {
         let route = OptionalRoute(id: nil)
         let base = try #require(URL(string: "https://localhost"))
         #expect(throws: PathwayError.notEncodable(key: "id", value: nil)) {
@@ -91,7 +91,7 @@ struct EncoderOptimizationTests {
         }
     }
 
-    @Test(arguments: ["123", ":id"]) func suppliedOptionalPlaceholderStillEncodes(_ id: String) throws {
+    @Test(arguments: ["123", ":id"]) func `supplied optional placeholder still encodes`(_ id: String) throws {
         #expect(try PathwayEncoder.shared.encode(OptionalRoute(id: id)) == "/users/\(id)")
     }
 
@@ -100,7 +100,7 @@ struct EncoderOptimizationTests {
         let value = "first"
     }
 
-    @Test func everyRepeatedPlaceholderMustBeFilled() throws {
+    @Test func `every repeated placeholder must be filled`() throws {
         #expect(throws: PathwayError.notEncodable(key: "value", value: nil)) {
             try PathwayEncoder.shared.encode(PartiallyFilledRoute())
         }
@@ -114,7 +114,7 @@ struct EncoderOptimizationTests {
         static let pattern = "/users"
     }
 
-    @Test func missingKeyThrowsButLiteralOnlyPatternEncodes() throws {
+    @Test func `missing key throws but literal only pattern encodes`() throws {
         #expect(throws: PathwayError.notEncodable(key: "id", value: nil)) {
             try PathwayEncoder.shared.encode(MissingKeyRoute())
         }
@@ -126,7 +126,7 @@ struct EncoderOptimizationTests {
         let values: [Int]
     }
 
-    @Test(arguments: [[], [1, 2]]) func arraysThrowInsteadOfCrashing(_ values: [Int]) throws {
+    @Test(arguments: [[], [1, 2]]) func `arrays throw instead of crashing`(_ values: [Int]) throws {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(ArrayRoute(values: values))
         }
@@ -165,7 +165,7 @@ struct EncoderOptimizationTests {
         }
     }
 
-    @Test(arguments: UnsupportedRoute.Kind.allCases) private func unsupportedContainersThrowInsteadOfCrashing(_ kind: UnsupportedRoute.Kind) throws {
+    @Test(arguments: UnsupportedRoute.Kind.allCases) private func `unsupported containers throw instead of crashing`(_ kind: UnsupportedRoute.Kind) throws {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(UnsupportedRoute(kind: kind))
         }
@@ -176,7 +176,7 @@ struct EncoderOptimizationTests {
         let name: String
     }
 
-    @Test func emptyValuesThrowBecauseTheyCannotBeDecoded() throws {
+    @Test func `empty values throw because they cannot be decoded`() throws {
         #expect(throws: PathwayError.notEncodable(key: "name", value: "")) {
             try PathwayEncoder.shared.encode(NameRoute(name: ""))
         }
@@ -210,7 +210,7 @@ struct EncoderOptimizationTests {
         }
     }
 
-    @Test(arguments: [false, true]) func explicitNilThrowsInsteadOfEncodingText(singleValue: Bool) throws {
+    @Test(arguments: [false, true]) func `explicit nil throws instead of encoding text`(singleValue: Bool) throws {
         #expect(throws: PathwayError.notEncodable(key: "id", value: nil)) {
             try PathwayEncoder.shared.encode(NilRoute(singleValue: singleValue))
         }

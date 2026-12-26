@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 struct PatternMatchingOptimizationTests {
-    @Test func matchesRegularExpressionsForBoundedCombinations() throws {
+    @Test func `matches regular expressions for bounded combinations`() throws {
         let patternComponents = ["item", ":id", "a.b", "café", "", "%", "x+y"]
         let pathComponents = ["item", "a.b", "café", "a", "", ":literal", "%", "x+y"]
         var patterns = ["", "/", "//"]
@@ -41,7 +41,7 @@ struct PatternMatchingOptimizationTests {
         }
     }
 
-    @Test func prefixPlaceholdersMatchOneNonEmptyComponent() throws {
+    @Test func `prefix placeholders match one non empty component`() throws {
         let matcher = PathwayMatcher(pattern: "/start/:first/middle/:last/end", matching: .prefix)
         #expect(try matcher.matches(components("/start/a/middle/b/end")))
         #expect(try matcher.matches(components("/start/a/middle/b/end/suffix")))
@@ -50,7 +50,7 @@ struct PatternMatchingOptimizationTests {
         #expect(try !matcher.matches(components("/start/a/middle/c/finish")))
     }
 
-    @Test func prefixLiteralsEndOnComponentBoundaries() throws {
+    @Test func `prefix literals end on component boundaries`() throws {
         let literal = PathwayMatcher(pattern: "/about", matching: .prefix)
         #expect(try literal.matches(components("/about")))
         #expect(try literal.matches(components("/about/team")))
@@ -63,7 +63,7 @@ struct PatternMatchingOptimizationTests {
         #expect(try !trailing.matches(components("/products/1/reviewsXYZ/reviews")))
     }
 
-    @Test func literalPathsTreatColonsLiterally() throws {
+    @Test func `literal paths treat colons literally`() throws {
         let matcher = PathwayMatcher(path: "/time/:now", matching: .exact)
         #expect(try matcher.matches(components("/time/:now")))
         #expect(try !matcher.matches(components("/time/12")))

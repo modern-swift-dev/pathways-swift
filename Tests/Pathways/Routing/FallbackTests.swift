@@ -3,7 +3,7 @@ import Pathways
 import Testing
 
 @MainActor struct FallbackTests {
-    @Test func fallbackReceivesUnmatchedURLs() throws {
+    @Test func `fallback receives unmatched URLs`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var fallbackRequests: [PathwayRequest] = []
@@ -16,7 +16,7 @@ import Testing
         #expect(fallbackRequests.first?.queryItems.map(\.value) == ["1", "2"])
     }
 
-    @Test func fallbackRunsWhenEveryMatchDeclines() throws {
+    @Test func `fallback runs when every match declines`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []
@@ -30,7 +30,7 @@ import Testing
         #expect(visited == ["declined", "fallback"])
     }
 
-    @Test func fallbackDoesNotRunWhenAHandlerHandlesTheURL() throws {
+    @Test func `fallback does not run when a handler handles the URL`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.fallback = { _ in Issue.record("fallback ran for a handled URL") }
@@ -44,7 +44,7 @@ import Testing
         "https://other.example/settings",
         "myapp:///settings"
     ])
-    func fallbackDoesNotRunForRejectedURLs(_ address: String) throws {
+    func `fallback does not run for rejected URLs`(_ address: String) throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.allowedSchemes = ["https", "myapp"]
@@ -53,7 +53,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: address))) == false)
     }
 
-    @Test func fallbackDoesNotRunAfterADecodeError() throws {
+    @Test func `fallback does not run after a decode error`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.fallback = { _ in Issue.record("fallback ran after a decode error") }
@@ -64,7 +64,7 @@ import Testing
         }
     }
 
-    @Test func withoutAFallbackUnmatchedURLsReturnFalse() throws {
+    @Test func `without a fallback unmatched URLs return false`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         #expect(router.fallback == nil)
@@ -76,7 +76,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: "https://localhost/unknown"))) == false)
     }
 
-    @Test func resetKeepsTheFallback() throws {
+    @Test func `reset keeps the fallback`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var fallbackCount = 0

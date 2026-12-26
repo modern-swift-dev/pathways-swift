@@ -52,7 +52,7 @@ struct SingleValueContainerTests {
         var flag = Flag(isOn: true)
     }
 
-    @Test func rawValueEnumsRoundTripThroughSingleValueContainers() throws {
+    @Test func `raw value enums round trip through single value containers`() throws {
         let path = try PathwayEncoder.shared.encode(RawValueRoute())
         #expect(path == "/-1/-8/-16/-32/-64/1/8/16/32/64/1.5/2.5/true")
 
@@ -60,7 +60,7 @@ struct SingleValueContainerTests {
         #expect(try PathwayDecoder.shared.decode(RawValueRoute.self, from: url) == RawValueRoute())
     }
 
-    @Test func rawValueEnumsReportTheirKeyWhenTheValueDoesNotConvert() throws {
+    @Test func `raw value enums report their key when the value does not convert`() throws {
         let url = try #require(URL(string: "https://localhost/-1/-8/-16/-32/-64/1/8/16/32/64/1.5/2.5/maybe"))
         #expect(throws: PathwayError.notDecodable(key: "flag", value: "maybe")) {
             try PathwayDecoder.shared.decode(RawValueRoute.self, from: url)
@@ -92,7 +92,7 @@ struct SingleValueContainerTests {
         let name: OptionalName
     }
 
-    @Test func singleValueWrappersDecodeNestedValuesAndNeverReadNil() throws {
+    @Test func `single value wrappers decode nested values and never read nil`() throws {
         let url = try #require(URL(string: "https://localhost/tabs/8/ada"))
         let route = try PathwayDecoder.shared.decode(WrapperRoute.self, from: url)
         #expect(route.tab.tab == .value)
@@ -118,7 +118,7 @@ struct SingleValueContainerTests {
         }
     }
 
-    @Test func topLevelSingleValuesHaveNoKey() throws {
+    @Test func `top level single values have no key`() throws {
         let url = try #require(URL(string: "https://localhost/single/1"))
         #expect(throws: PathwayError.notFound(key: nil)) {
             try PathwayDecoder.shared.decode(TopLevelSingleValueRoute.self, from: url)
@@ -159,7 +159,7 @@ struct SingleValueContainerTests {
     }
 
     @Test(arguments: UnsupportedDecodingRoute.Kind.allCases)
-    func unsupportedDecodingContainersThrow(_ kind: UnsupportedDecodingRoute.Kind) throws {
+    func `unsupported decoding containers throw`(_ kind: UnsupportedDecodingRoute.Kind) throws {
         let url = try #require(URL(string: "https://localhost/unsupported/\(kind.rawValue)"))
         #expect(throws: PathwayError.unsupported) {
             try PathwayDecoder.shared.decode(UnsupportedDecodingRoute.self, from: url)
@@ -188,13 +188,13 @@ struct SingleValueContainerTests {
     }
 
     @Test(arguments: TopLevelArrayRoute.Kind.allCases)
-    func topLevelArraysThrow(_ kind: TopLevelArrayRoute.Kind) {
+    func `top level arrays throw`(_ kind: TopLevelArrayRoute.Kind) {
         #expect(throws: PathwayError.unsupported) {
             try PathwayEncoder.shared.encode(TopLevelArrayRoute(kind: kind))
         }
     }
 
-    @MainActor @Test func synchronousCallOfAnAsyncHandlerThrows() {
+    @MainActor @Test func `synchronous call of an async handler throws`() {
         let handler = PathwayHandler<Void>.async { _, _ in .handled }
         let request = PathwayRequest(url: URL(fileURLWithPath: "/"), supportFragmentParams: false)
         #expect(throws: PathwayRouterError.asyncHandlerRequiresAsyncHandle) {
@@ -246,7 +246,7 @@ struct SingleValueWrapperTests {
         let since: Timestamp
     }
 
-    @Test func wrappersAroundUUIDAndDateRoundTrip() throws {
+    @Test func `wrappers around UUID and date round trip`() throws {
         let id = try #require(UUID(uuidString: "E621E1F8-C36C-495A-93FC-0C247A3E6E5F"))
         let route = WrappedRoute(id: UserID(rawValue: id), since: Timestamp(date: Date(timeIntervalSince1970: 1_700_000_000)))
 
@@ -267,12 +267,12 @@ struct SingleValueWrapperTests {
         }
     }
 
-    @Test func topLevelSingleValuesCanDelegateToAnotherModel() throws {
+    @Test func `top level single values can delegate to another model`() throws {
         let url = try #require(URL(string: "https://localhost/user/5"))
         #expect(try PathwayDecoder.shared.decode(DelegatingRoute.self, from: url).inner.id == 5)
     }
 
-    @Test func malformedWrappedValuesNameTheirKey() throws {
+    @Test func `malformed wrapped values name their key`() throws {
         let badID = try #require(URL(string: "https://localhost/users/nope?since=2023-11-14T22:13:20Z"))
         #expect(throws: PathwayError.notDecodable(key: "id", value: "nope")) {
             try PathwayDecoder.shared.decode(WrappedRoute.self, from: badID)

@@ -3,7 +3,7 @@ import Pathways
 import Testing
 
 @MainActor struct UnregisterTests {
-    @Test func unregisteringRemovesOnlyThatRegistration() throws {
+    @Test func `unregistering removes only that registration`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var selected: [String] = []
@@ -20,7 +20,7 @@ import Testing
         #expect(router.registeredPatterns() == ["/settings"])
     }
 
-    @Test func unregisteringAHostSpecificRegistrationForgetsItsHost() throws {
+    @Test func `unregistering a host specific registration forgets its host`() throws {
         var router = PathwayRouter()
         let registration = router.register(host: "example.com", path: "/a") { _ in }
         router.register(path: "/a") { _ in Issue.record("hostless handler admitted by a removed host") }
@@ -31,7 +31,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: "https://example.com/a"))) == false)
     }
 
-    @Test func aHostStaysAdmittedWhileAnotherRegistrationDeclaresIt() throws {
+    @Test func `a host stays admitted while another registration declares it`() throws {
         var router = PathwayRouter()
         let first = router.register(host: "example.com", path: "/a") { _ in Issue.record("removed handler invoked") }
         let second = router.register(host: "EXAMPLE.com", path: "/b") { _ in }
@@ -52,7 +52,7 @@ import Testing
         #expect(hostless == 1)
     }
 
-    @Test func unknownOrRemovedIdentifiersAreIgnored() throws {
+    @Test func `unknown or removed identifiers are ignored`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var other = PathwayRouter()
@@ -68,7 +68,7 @@ import Testing
         #expect(other.registeredPatterns() == ["/a"])
     }
 
-    @Test func copiesUnregisterIndependently() throws {
+    @Test func `copies unregister independently`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         let registration = router.register(path: "/a") { _ in }
@@ -86,7 +86,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: "https://localhost/b"))))
     }
 
-    @Test func registrationsAreUniqueAndUnregisterThroughTheProtocol() throws {
+    @Test func `registrations are unique and unregister through the protocol`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         let ids = [

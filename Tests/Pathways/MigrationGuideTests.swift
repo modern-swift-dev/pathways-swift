@@ -5,13 +5,13 @@ import Testing
 /// Compiles the code samples in Documentation/Site/documentation/migrating-to-2
 /// against the 2.0 API. Keep the two in sync.
 @MainActor struct MigrationGuideTests {
-    @Test func routerRename() throws {
+    @Test func `router rename`() throws {
         var router = PathwayRouter()
         router.register(host: "example.com", path: "/a") { _ in }
         #expect(try router.handle(#require(URL(string: "https://example.com/a"))))
     }
 
-    @Test func awaitHandleInAsynchronousCode() async throws {
+    @Test func `await handle in asynchronous code`() async throws {
         var router = PathwayRouter()
         router.register(host: "example.com", path: "/a") { _ in }
 
@@ -22,7 +22,7 @@ import Testing
         #expect(try await open(#require(URL(string: "https://example.com/a"))))
     }
 
-    @Test func valuelessParametersAndQueryItems() throws {
+    @Test func `valueless parameters and query items`() throws {
         var router = PathwayRouter()
 
         router.register(host: "example.com", path: "/search") { request in
@@ -43,12 +43,12 @@ import Testing
         let campaign: String?
     }
 
-    @Test func nonPlaceholderFieldsMapToQueryParameters() throws {
+    @Test func `non placeholder fields map to query parameters`() throws {
         let path = try PathwayEncoder.shared.encode(SearchRoute(category: "books", page: 2, campaign: nil))
         #expect(path == "/search/books?page=2")
     }
 
-    @Test func errorsIdentifyTheFailingKey() {
+    @Test func `errors identify the failing key`() {
         var missingKeys: [String?] = []
         func showMissingValue(named key: String?) {
             missingKeys.append(key)
@@ -62,7 +62,7 @@ import Testing
         #expect(missingKeys == ["page"])
     }
 
-    @Test func kindOnlyPatternsKeepWorking() throws {
+    @Test func `kind only patterns keep working`() throws {
         var caught: [String] = []
         do {
             _ = try PathwayDecoder.shared.decode(TestSingleFieldPathway.self, from: #require(URL(string: "https://localhost/user/abc")))
@@ -145,7 +145,7 @@ import Testing
         }
     }
 
-    @Test func customConformanceGetsEveryConvenience() async throws {
+    @Test func `custom conformance gets every convenience`() async throws {
         var router = LoggingRouter()
         router.baseHost = "localhost"
         var visited: [String] = []

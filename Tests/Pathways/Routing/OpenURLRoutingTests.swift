@@ -5,7 +5,7 @@
     import Testing
 
     @MainActor struct OpenURLRoutingTests {
-        @Test func openedURLsUseTheAsyncHandlingPath() async throws {
+        @Test func `opened URLs use the async handling path`() async throws {
             var router = PathwayRouter()
             router.baseHost = "localhost"
             var loaded: Int?
@@ -22,7 +22,7 @@
             #expect(loaded == 5)
         }
 
-        @Test func routingErrorsReachTheErrorHook() async throws {
+        @Test func `routing errors reach the error hook`() async throws {
             var router: any PathwaysProviding = PathwayRouter()
             router.baseHost = "localhost"
             router.register(TestSingleFieldPathway.self) { _, _ in Issue.record("handler invoked for an undecodable route") }
@@ -35,7 +35,7 @@
             #expect(errors == [.notDecodable(key: "id", value: "abc")])
         }
 
-        @Test(.timeLimit(.minutes(1))) func modifierActionRoutesEachURLInATask() async throws {
+        @Test(.timeLimit(.minutes(1))) func `modifier action routes each URL in a task`() async throws {
             let url = try #require(URL(string: "https://localhost/user/7"))
             let id = await withCheckedContinuation { continuation in
                 var router = PathwayRouter()
@@ -48,7 +48,7 @@
         }
 
         /// Compiling is the assertion: the modifier is available on any view.
-        @Test func modifierIsAvailableOnViews() {
+        @Test func `modifier is available on views`() {
             var router = PathwayRouter()
             router.register(path: "/settings") { _ in }
 

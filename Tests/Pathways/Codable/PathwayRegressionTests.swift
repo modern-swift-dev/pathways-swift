@@ -9,7 +9,7 @@ struct PathwayRegressionTests {
         let date: Date
     }
 
-    @Test func invalidDateThrowsAndValidDateDecodes() throws {
+    @Test func `invalid date throws and valid date decodes`() throws {
         let invalid = try #require(URL(string: "https://localhost/date/garbage"))
         #expect(throws: PathwayError.notDecodable(key: "date", value: "garbage")) {
             try PathwayDecoder.shared.decode(DateRoute.self, from: invalid)
@@ -19,7 +19,7 @@ struct PathwayRegressionTests {
         #expect(date.timeIntervalSince1970 == 1_788_523_200)
     }
 
-    @Test func fractionalDatesRoundTripThroughRoutes() throws {
+    @Test func `fractional dates round trip through routes`() throws {
         let date = Date(timeIntervalSince1970: 1.5)
         let path = try PathwayEncoder.shared.encode(DateRoute(date: date))
         #expect(path == "/date/1970-01-01T00:00:01.500Z")
@@ -28,14 +28,14 @@ struct PathwayRegressionTests {
     }
 
     @Test(arguments: [Double.nan, .infinity, -.infinity, .greatestFiniteMagnitude, 1e30, 253_402_300_800, -62_167_219_201])
-    func datesWithoutAFourDigitYearThrow(_ interval: Double) {
+    func `dates without a four digit year throw`(_ interval: Double) {
         #expect(throws: PathwayError.notEncodable(key: "date", value: "\(interval)")) {
             try PathwayEncoder.shared.encode(DateRoute(date: Date(timeIntervalSince1970: interval)))
         }
     }
 
     @Test(arguments: [Date.distantPast, .distantFuture, Date(timeIntervalSince1970: 253_402_300_799), Date(timeIntervalSince1970: -62_167_219_200)])
-    func datesAtTheEdgesRoundTrip(_ date: Date) throws {
+    func `dates at the edges round trip`(_ date: Date) throws {
         let url = try #require(try URL(string: "https://localhost" + PathwayEncoder.shared.encode(DateRoute(date: date))))
         #expect(try PathwayDecoder.shared.decode(DateRoute.self, from: url).date == date)
     }
@@ -46,7 +46,7 @@ struct PathwayRegressionTests {
     }
 
     @Test(arguments: ["?", "??", "?token=abc"])
-    @MainActor func emptyFragmentRoutesDoNotCrash(_ fragment: String) throws {
+    @MainActor func `empty fragment routes do not crash`(_ fragment: String) throws {
         let url = try #require(URL(string: "https://localhost/user/123#" + fragment))
         #expect(try PathwayDecoder.shared.decode(StringRoute.self, from: url).id == "123")
 
@@ -72,7 +72,7 @@ struct PathwayRegressionTests {
     }
 
     @Test(arguments: [PathwayMatchPolicy.prefix, .exact])
-    @MainActor func regexMetacharactersAreLiteral(_ matching: PathwayMatchPolicy) throws {
+    @MainActor func `regex metacharacters are literal`(_ matching: PathwayMatchPolicy) throws {
         let bracket = try #require(URL(string: "https://localhost/file%5B/123"))
         #expect(try PathwayDecoder.shared.decode(LiteralRoute.self, from: bracket).id == "123")
         var router = PathwayRouter()
@@ -106,7 +106,7 @@ struct PathwayRegressionTests {
         let id: String
     }
 
-    @Test func literalComponentsAreEscapedAndRoundTrip() throws {
+    @Test func `literal components are escaped and round trip`() throws {
         let base = try #require(URL(string: "https://localhost"))
         let route = EscapedLiteralRoute(id: 7)
         #expect(try PathwayEncoder.shared.encode(route) == "/my%20products/100%25/what%3F/a%23b/7")
@@ -119,7 +119,7 @@ struct PathwayRegressionTests {
         #expect(try PathwayDecoder.shared.decode(EscapedFragmentRoute.self, from: fragmentURL).id == "a/b")
     }
 
-    @Test(arguments: ["/user//type/a", "/user/1/type/", "/user/1/type"]) func missingComponentsThrow(_ path: String) throws {
+    @Test(arguments: ["/user//type/a", "/user/1/type/", "/user/1/type"]) func `missing components throw`(_ path: String) throws {
         let url = try #require(URL(string: "https://localhost" + path))
         #expect(throws: (any Error).self) {
             try PathwayDecoder.shared.decode(TestMultiFieldPathway.self, from: url)
@@ -127,7 +127,7 @@ struct PathwayRegressionTests {
     }
 
     @Test(arguments: [PathwayMatchPolicy.prefix, .exact])
-    @MainActor func typedFragmentPreservesValuesAndParameters(_ matching: PathwayMatchPolicy) throws {
+    @MainActor func `typed fragment preserves values and parameters`(_ matching: PathwayMatchPolicy) throws {
         let url = try #require(URL(string: "https://localhost/callback#complete/a%2Fb%3Fc%23d?token=x%26y%3Dz"))
         #expect(try PathwayDecoder.shared.decode(FragmentRoute.self, from: url).id == "a/b?c#d")
         var router = PathwayRouter()
@@ -141,7 +141,7 @@ struct PathwayRegressionTests {
     }
 
     @Test(arguments: ["a/b", "a?b", "a#b", "a%20b", "hello world", "é/你好", "a&b=c", "...", "a..b", "../a"])
-    @MainActor func stringRoundTripsPreserveComponentBoundaries(_ value: String) throws {
+    @MainActor func `string round trips preserve component boundaries`(_ value: String) throws {
         let base = try #require(URL(string: "https://localhost"))
         let url = try PathwayEncoder.shared.encode(StringRoute(id: value), relativeTo: base)
         #expect(try PathwayDecoder.shared.decode(StringRoute.self, from: url).id == value)
@@ -155,7 +155,7 @@ struct PathwayRegressionTests {
         #expect(received == value)
     }
 
-    @Test(arguments: [".", ".."]) func dotSegmentsCannotFillAPlaceholder(_ value: String) throws {
+    @Test(arguments: [".", ".."]) func `dot segments cannot fill a placeholder`(_ value: String) throws {
         let base = try #require(URL(string: "https://localhost"))
         #expect(throws: PathwayError.notEncodable(key: "id", value: value)) {
             try PathwayEncoder.shared.encode(StringRoute(id: value))
@@ -165,7 +165,7 @@ struct PathwayRegressionTests {
         }
     }
 
-    @Test func slashIsEncodedInsideAPlaceholder() throws {
+    @Test func `slash is encoded inside a placeholder`() throws {
         #expect(try PathwayEncoder.shared.encode(StringRoute(id: "a/b")) == "/user/a%2Fb")
     }
 
@@ -210,7 +210,7 @@ struct PathwayRegressionTests {
         }
     }
 
-    @Test func keyedDecoderReportsKeysAndRestoresCodingPaths() throws {
+    @Test func `keyed decoder reports keys and restores coding paths`() throws {
         let url = try #require(URL(string: "https://localhost/user/first/second"))
         let route = try PathwayDecoder.shared.decode(InspectedRoute.self, from: url)
         #expect(route.first.path == ["identifier"])
@@ -234,7 +234,7 @@ struct PathwayRegressionTests {
         let amount: Decimal
     }
 
-    @Test func nestedModelsAreUnsupportedForDecodingAndEncoding() throws {
+    @Test func `nested models are unsupported for decoding and encoding`() throws {
         let url = try #require(URL(string: "https://localhost/nested/abc"))
         #expect(throws: PathwayError.unsupported) {
             try PathwayDecoder.shared.decode(NestedRoute.self, from: url)

@@ -4,42 +4,42 @@ import Testing
 
 @Suite(.serialized) struct PathwayEncoderTests {
 
-    @Test func invalidEncoding() throws {
+    @Test func `invalid encoding`() throws {
         let encoder = PathwayEncoder()
         #expect(throws: (any Error).self) {
             try encoder.encode(TestInvalidPathway(id: 1))
         }
     }
 
-    @Test func encoding1Value() throws {
+    @Test func `encoding 1 value`() throws {
         let encoder = PathwayEncoder()
         let value = TestSingleFieldPathway(id: 1)
         let result = try encoder.encode(value)
         #expect(result == "/user/1")
     }
 
-    @Test func encoding2Value() throws {
+    @Test func `encoding 2 value`() throws {
         let encoder = PathwayEncoder()
         let value = TestMultiFieldTypesPathway(id: 1, pictureId: 2)
         let result = try encoder.encode(value)
         #expect(result == "/user/1/picture/2")
     }
 
-    @Test func encoding2ValueString() throws {
+    @Test func `encoding 2 value string`() throws {
         let encoder = PathwayEncoder()
         let value = TestMultiFieldPathway(id: 1, type: "admin")
         let result = try encoder.encode(value)
         #expect(result == "/user/1/type/admin")
     }
 
-    @Test func encoding2ValueEnum() throws {
+    @Test func `encoding 2 value enum`() throws {
         let encoder = PathwayEncoder()
         let value = TestEnumPathway(userId: 1, type: .admin)
         let result = try encoder.encode(value)
         #expect(result == "/user/1/type/admin")
     }
 
-    @Test func encodingAll() throws {
+    @Test func `encoding all`() throws {
         let encoder = PathwayEncoder()
         let value = TestAllTypePathway(
             int: 1,

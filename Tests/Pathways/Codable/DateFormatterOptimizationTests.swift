@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 struct DateFormatterOptimizationTests {
-    @Test func wholeSecondsOmitTheFraction() {
+    @Test func `whole seconds omit the fraction`() {
         let date = Date(timeIntervalSince1970: 1_700_000_000)
         #expect(ISO8601DateFormatter.pathwayString(from: date) == "2023-11-14T22:13:20Z")
         #expect(ISO8601DateFormatter.pathwayDate(from: "2023-11-14T22:13:20Z") == date)
@@ -11,7 +11,7 @@ struct DateFormatterOptimizationTests {
         #expect(ISO8601DateFormatter.pathwayDate(from: "invalid") == nil)
     }
 
-    @Test func fractionalSecondsRoundTripWithMillisecondPrecision() throws {
+    @Test func `fractional seconds round trip with millisecond precision`() throws {
         let exact = Date(timeIntervalSince1970: 1_700_000_000.75)
         #expect(ISO8601DateFormatter.pathwayString(from: exact) == "2023-11-14T22:13:20.750Z")
         #expect(ISO8601DateFormatter.pathwayDate(from: "2023-11-14T22:13:20.750Z") == exact)
@@ -28,15 +28,15 @@ struct DateFormatterOptimizationTests {
         (1_700_000_000.9996, "2023-11-14T22:13:21Z"),
         (-0.25, "1969-12-31T23:59:59.750Z")
     ])
-    func datesAreRoundedToTheNearestMillisecond(interval: TimeInterval, expected: String) {
+    func `dates are rounded to the nearest millisecond`(interval: TimeInterval, expected: String) {
         #expect(ISO8601DateFormatter.pathwayString(from: Date(timeIntervalSince1970: interval)) == expected)
     }
 
-    @Test func fractionalAndOffsetFormsParse() {
+    @Test func `fractional and offset forms parse`() {
         #expect(ISO8601DateFormatter.pathwayDate(from: "2023-11-14T23:13:20.750+01:00") == Date(timeIntervalSince1970: 1_700_000_000.75))
     }
 
-    @Test func concurrentFormattingAndParsingPreservesEachDate() async {
+    @Test func `concurrent formatting and parsing preserves each date`() async {
         let succeeded = await withTaskGroup(of: Bool.self) { group in
             for index in 0 ..< 100 {
                 group.addTask {

@@ -6,7 +6,7 @@ import Testing
 /// annotations: dictionary handlers whenever the body allows it, and the
 /// declinable request form only when the body returns a result.
 @MainActor struct HandlerOverloadTests {
-    @Test func multiStatementClosuresIgnoringTheirArgumentsAreDictionaryHandlers() throws {
+    @Test func `multi statement closures ignoring their arguments are dictionary handlers`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var log: [String] = []
@@ -24,7 +24,7 @@ import Testing
         #expect(log == ["path", "done", "typed", "done"])
     }
 
-    @Test func parametersUsedOnlyThroughInterpolationStayADictionary() throws {
+    @Test func `parameters used only through interpolation stay a dictionary`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var log: [String] = []
@@ -39,7 +39,7 @@ import Testing
         #expect(log == [#"["a": "1"]"#, "typed", #"["b": "2"]"#])
     }
 
-    @Test func closuresReturningAResultAreDeclinable() throws {
+    @Test func `closures returning a result are declinable`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var log: [String] = []

@@ -12,7 +12,7 @@ import Testing
         let id: String
     }
 
-    @Test func computedPatternsStillReflectChangesAfterRegistration() throws {
+    @Test func `computed patterns still reflect changes after registration`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.register(DynamicRoute.self, matching: .exact) { route, _ in
@@ -30,7 +30,7 @@ import Testing
         #expect(try router.handle(first))
     }
 
-    @Test(arguments: [PathwayMatchPolicy.prefix, .exact]) func preparedLiteralPathsPreserveEscaping(_ policy: PathwayMatchPolicy) throws {
+    @Test(arguments: [PathwayMatchPolicy.prefix, .exact]) func `prepared literal paths preserve escaping`(_ policy: PathwayMatchPolicy) throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.register(path: "/café/hello world", matching: policy) { _ in }

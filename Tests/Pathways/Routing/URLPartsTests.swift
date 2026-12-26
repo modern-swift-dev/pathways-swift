@@ -9,7 +9,7 @@ import Testing
         let page: Int
     }
 
-    @Test func relativeURLsFromTheEncoderRouteWithTheirQuery() throws {
+    @Test func `relative URLs from the encoder route with their query`() throws {
         let base = try #require(URL(string: "https://example.com/ignored?base=1"))
         let url = try PathwayEncoder.shared.encode(SearchRoute(category: "books", page: 2), relativeTo: base)
         var router = PathwayRouter()
@@ -25,7 +25,7 @@ import Testing
         #expect(received?.1 == ["page": "2"])
     }
 
-    @Test func partsSplitPathQueryAndFragmentInOneParse() throws {
+    @Test func `parts split path query and fragment in one parse`() throws {
         let parts = try PathwayURLParts(url: #require(URL(string: "https://example.com/a/b%2Fc?x=1&x=2#/route/d?y=3")))
         #expect(parts.pathComponents == ["a", "b/c"])
         #expect(parts.pathAndFragmentComponents == ["a", "b/c", "#", "route", "d"])

@@ -3,7 +3,7 @@ import Pathways
 import Testing
 
 @MainActor struct RequestHandlerTests {
-    @Test func typedHandlerReceivesTheRouteAndRequest() throws {
+    @Test func `typed handler receives the route and request`() throws {
         let url = try #require(URL(string: "https://localhost/user/7?tag=a&tag=b&debug"))
         var router = PathwayRouter()
         var received: (route: TestSingleFieldPathway, request: PathwayRequest)?
@@ -23,7 +23,7 @@ import Testing
         ])
     }
 
-    @Test func pathHandlerReceivesTheRequest() throws {
+    @Test func `path handler receives the request`() throws {
         let url = try #require(URL(string: "myapp:///settings?tab=privacy&tab=account"))
         var router = PathwayRouter()
         var received: PathwayRequest?
@@ -38,7 +38,7 @@ import Testing
         #expect(received?.queryItems.map(\.value) == ["privacy", "account"])
     }
 
-    @Test(arguments: [false, true]) func fragmentItemsFollowQueryItemsOnlyWhenEnabled(_ supportFragmentParams: Bool) throws {
+    @Test(arguments: [false, true]) func `fragment items follow query items only when enabled`(_ supportFragmentParams: Bool) throws {
         let url = try #require(URL(string: "https://localhost/callback?q=1#complete?token=abc&token=def&flag"))
         var router = PathwayRouter()
         var received: PathwayRequest?
@@ -62,7 +62,7 @@ import Testing
         }
     }
 
-    @Test func requestHandlersRegisterThroughTheProtocol() throws {
+    @Test func `request handlers register through the protocol`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var urls: [URL] = []
@@ -90,7 +90,7 @@ import Testing
         #expect(urls.map(\.absoluteString) == addresses)
     }
 
-    @Test func dictionaryHandlersStillReceiveTheParameterDictionary() throws {
+    @Test func `dictionary handlers still receive the parameter dictionary`() throws {
         var router = PathwayRouter()
         var received: [String: String]?
         router.register(host: "localhost", TestSingleFieldPathway.self) { _, parameters in

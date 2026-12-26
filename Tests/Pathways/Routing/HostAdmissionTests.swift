@@ -3,7 +3,7 @@ import Pathways
 import Testing
 
 @MainActor struct HostAdmissionTests {
-    @Test func hostlessRegistrationAcceptsDeclaredHostsAndCurrentBaseHost() throws {
+    @Test func `hostless registration accepts declared hosts and current base host`() throws {
         var router = PathwayRouter()
         router.register(host: "declared.example", path: "/other") { _ in }
         router.register(host: "declared.example", path: "/duplicate") { _ in }
@@ -30,14 +30,14 @@ import Testing
 
 @MainActor struct HostCaseTests {
     @Test(arguments: ["https://example.com/a", "https://EXAMPLE.com/a", "https://Example.Com/a"])
-    func registeredHostsMatchCaseInsensitively(_ address: String) throws {
+    func `registered hosts match case insensitively`(_ address: String) throws {
         var router = PathwayRouter()
         router.register(host: "Example.COM", path: "/a") { _ in }
         #expect(try router.handle(#require(URL(string: address))))
         #expect(router.registeredHosts() == ["example.com"])
     }
 
-    @Test func baseHostMatchesCaseInsensitively() throws {
+    @Test func `base host matches case insensitively`() throws {
         var router = PathwayRouter()
         router.baseHost = "Base.Example"
         router.register(path: "/target") { _ in }
@@ -46,7 +46,7 @@ import Testing
 }
 
 @MainActor struct SchemeAdmissionTests {
-    @Test func anySchemeIsAcceptedByDefault() throws {
+    @Test func `any scheme is accepted by default`() throws {
         var router = PathwayRouter()
         router.register(host: "example.com", path: "/a") { _ in }
         #expect(router.allowedSchemes == nil)
@@ -59,7 +59,7 @@ import Testing
         ("http://example.com/a", false),
         ("ftp://example.com/a", false)
     ])
-    func allowedSchemesRestrictRouting(address: String, expected: Bool) throws {
+    func `allowed schemes restrict routing`(address: String, expected: Bool) throws {
         var router = PathwayRouter()
         router.allowedSchemes = ["HTTPS"]
         router.register(host: "example.com", path: "/a") { _ in }
@@ -67,7 +67,7 @@ import Testing
     }
 
     @Test(arguments: ["//example.com/a", "//example.com/products/42", "/a", "a"])
-    func urlsWithoutASchemeAreRejected(address: String) throws {
+    func `urls without a scheme are rejected`(address: String) throws {
         var router = PathwayRouter()
         router.register(host: "example.com", path: "/a") { _ in Issue.record("path handler admitted a URL without a scheme") }
         router.register(path: "/a") { _ in Issue.record("hostless handler admitted a URL without a scheme") }
@@ -77,7 +77,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: address))) == false)
     }
 
-    @Test func clearingAllowedSchemesAcceptsAnySchemeAgain() throws {
+    @Test func `clearing allowed schemes accepts any scheme again`() throws {
         var router = PathwayRouter()
         router.register(host: "example.com", path: "/a") { _ in }
         router.allowedSchemes = ["https"]
@@ -87,7 +87,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: "ftp://example.com/a"))))
     }
 
-    @Test func allowedSchemesApplyThroughProtocol() throws {
+    @Test func `allowed schemes apply through protocol`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.allowedSchemes = ["myapp"]
         router.register(host: "products", path: "/", matching: .prefix, supportFragmentParams: false) { _ in }
@@ -103,7 +103,7 @@ import Testing
     }
 
     @Test(arguments: [PathwayMatchPolicy.prefix, .exact])
-    func hostlessURLReachesHostlessTypedRegistration(_ policy: PathwayMatchPolicy) throws {
+    func `hostless URL reaches hostless typed registration`(_ policy: PathwayMatchPolicy) throws {
         var router = PathwayRouter()
         var received: Int?
         router.register(ProductRoute.self, matching: policy) { route, _ in received = route.productID }
@@ -112,7 +112,7 @@ import Testing
         #expect(received == 42)
     }
 
-    @Test func hostlessURLReachesHostlessPathRegistration() throws {
+    @Test func `hostless URL reaches hostless path registration`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         var received: [String: String]?
         router.register(path: "/settings") { received = $0 }
@@ -121,7 +121,7 @@ import Testing
         #expect(received == ["tab": "a"])
     }
 
-    @Test func hostlessURLIsRejectedWhenTheBaseHostIsSet() throws {
+    @Test func `hostless URL is rejected when the base host is set`() throws {
         var router = PathwayRouter()
         router.baseHost = "example.com"
         router.register(path: "/settings") { _ in Issue.record("hostless URL admitted for a base host") }
@@ -129,7 +129,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: "myapp:///settings"))) == false)
     }
 
-    @Test func hostSpecificRegistrationsNeverMatchAHostlessURL() throws {
+    @Test func `host specific registrations never match a hostless URL`() throws {
         var router = PathwayRouter()
         router.register(host: "", path: "/settings") { _ in Issue.record("empty host matched a hostless URL") }
         router.register(host: "products", path: "/settings") { _ in Issue.record("host matched a hostless URL") }
@@ -139,7 +139,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: "myapp:///products/42"))) == false)
     }
 
-    @Test func hostlessURLSkipsHostSpecificRegistrationsForTheSamePath() throws {
+    @Test func `hostless URL skips host specific registrations for the same path`() throws {
         var router = PathwayRouter()
         var selected: [String] = []
         router.register(host: "products", path: "/settings") { _ in selected.append("host") }
@@ -151,7 +151,7 @@ import Testing
     }
 
     @Test(arguments: [("myapp:///settings", true), ("MYAPP:///settings", true), ("other:///settings", false)])
-    func schemeAllowlistAppliesToHostlessURLs(address: String, expected: Bool) throws {
+    func `scheme allowlist applies to hostless URLs`(address: String, expected: Bool) throws {
         var router = PathwayRouter()
         router.allowedSchemes = ["myapp"]
         router.register(path: "/settings") { _ in }
@@ -159,7 +159,7 @@ import Testing
         #expect(try router.handle(#require(URL(string: address))) == expected)
     }
 
-    @Test func relativeURLWithoutSchemeIsNotRouted() throws {
+    @Test func `relative URL without scheme is not routed`() throws {
         var router = PathwayRouter()
         router.register(path: "/settings") { _ in Issue.record("relative URL routed") }
 

@@ -57,66 +57,66 @@ struct PathwayErrorTests {
         let name: String
     }
 
-    @Test func decodeFailuresReportTheKeyAndRawComponent() throws {
+    @Test func `decode failures report the key and raw component`() throws {
         let url = try #require(URL(string: "https://localhost/user/abc"))
         #expect(throws: PathwayError.notDecodable(key: "id", value: "abc")) {
             try PathwayDecoder.shared.decode(TestSingleFieldPathway.self, from: url)
         }
     }
 
-    @Test func malformedDateReportsTheKeyAndRawComponent() throws {
+    @Test func `malformed date reports the key and raw component`() throws {
         let url = try #require(URL(string: "https://localhost/date/garbage"))
         #expect(throws: PathwayError.notDecodable(key: "date", value: "garbage")) {
             try PathwayDecoder.shared.decode(DateRoute.self, from: url)
         }
     }
 
-    @Test func unknownEnumValueReportsTheKeyAndRawComponent() throws {
+    @Test func `unknown enum value reports the key and raw component`() throws {
         let url = try #require(URL(string: "https://localhost/user/1/type/boss"))
         #expect(throws: PathwayError.notDecodable(key: "type", value: "boss")) {
             try PathwayDecoder.shared.decode(TestEnumPathway.self, from: url)
         }
     }
 
-    @Test func malformedUUIDReportsTheKeyAndRawComponent() throws {
+    @Test func `malformed UUID reports the key and raw component`() throws {
         let url = try #require(URL(string: "https://localhost/users/not-a-uuid"))
         #expect(throws: PathwayError.notDecodable(key: "id", value: "not-a-uuid")) {
             try PathwayDecoder.shared.decode(IDRoute.self, from: url)
         }
     }
 
-    @Test func missingPlaceholderReportsTheKey() throws {
+    @Test func `missing placeholder reports the key`() throws {
         let url = try #require(URL(string: "https://localhost/users/1"))
         #expect(throws: PathwayError.notFound(key: "name")) {
             try PathwayDecoder.shared.decode(MissingPlaceholderRoute.self, from: url)
         }
     }
 
-    @Test func unfilledPlaceholderReportsTheKey() {
+    @Test func `unfilled placeholder reports the key`() {
         #expect(throws: PathwayError.notEncodable(key: "member", value: nil)) {
             try PathwayEncoder.shared.encode(UnfilledRoute())
         }
     }
 
-    @Test func emptyValueReportsTheKeyAndValue() {
+    @Test func `empty value reports the key and value`() {
         #expect(throws: PathwayError.notEncodable(key: "name", value: "")) {
             try PathwayEncoder.shared.encode(NameRoute(name: ""))
         }
     }
 
-    @Test func explicitNilReportsTheKey() {
+    @Test func `explicit nil reports the key`() {
         #expect(throws: PathwayError.notEncodable(key: "id", value: nil)) {
             try PathwayEncoder.shared.encode(NilRoute())
         }
     }
 
-    @Test func unmatchedKeyReportsTheKeyAndValue() {
+    @Test func `unmatched key reports the key and value`() {
         #expect(throws: PathwayError.notEncodable(key: "id", value: "3")) {
             try PathwayEncoder.shared.encode(ExtraFieldRoute())
         }
     }
 
-    @Test func callersCanMatchTheKindWithoutInspectingDetails() throws {
+    @Test func `callers can match the kind without inspecting details`() throws {
         let url = try #require(URL(string: "https://localhost/user/abc"))
         do {
             _ = try PathwayDecoder.shared.decode(TestSingleFieldPathway.self, from: url)
@@ -144,7 +144,7 @@ struct PathwayErrorTests {
         (.invalidURL, "The URL path does not match the route pattern."),
         (.unsupported, "Pathways supports only flat Codable models; nested models are unsupported, and arrays only as query fields.")
     ])
-    func errorsDescribeThemselves(error: PathwayError, description: String) {
+    func `errors describe themselves`(error: PathwayError, description: String) {
         #expect(error.description == description)
         #expect(description == "\(error)")
     }

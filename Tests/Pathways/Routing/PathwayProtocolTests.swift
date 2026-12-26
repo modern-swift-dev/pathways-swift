@@ -3,7 +3,7 @@ import Pathways
 import Testing
 
 @MainActor struct PathwayProtocolTests {
-    @Test func exactTypedRegistrationThroughProtocol() throws {
+    @Test func `exact typed registration through protocol`() throws {
         var center: any PathwaysProviding = PathwayRouter()
         center.baseHost = "localhost"
         var receivedID: Int?
@@ -16,7 +16,7 @@ import Testing
         #expect(try center.handle(#require(URL(string: "https://localhost/user/1/details"))) == false)
     }
 
-    @Test func exactHostTypedRegistrationThroughProtocol() throws {
+    @Test func `exact host typed registration through protocol`() throws {
         var center: any PathwaysProviding = PathwayRouter()
         var receivedID: Int?
         center.register(host: "localhost", TestSingleFieldPathway.self, matching: .exact, supportFragmentParams: false) { route, _ in
@@ -29,7 +29,7 @@ import Testing
         #expect(try center.handle(#require(URL(string: "https://other.example/user/1"))) == false)
     }
 
-    @Test func exactPathRegistrationThroughProtocol() throws {
+    @Test func `exact path registration through protocol`() throws {
         var center: any PathwaysProviding = PathwayRouter()
         center.baseHost = "localhost"
         var receivedParameters: [String: String] = [:]
@@ -42,7 +42,7 @@ import Testing
         #expect(try center.handle(#require(URL(string: "https://localhost/settings/privacy"))) == false)
     }
 
-    @Test func exactHostPathRegistrationThroughProtocol() throws {
+    @Test func `exact host path registration through protocol`() throws {
         var center: any PathwaysProviding = PathwayRouter()
         var receivedParameters: [String: String] = [:]
         center.register(host: "localhost", path: "/settings", matching: .exact, supportFragmentParams: false) { parameters in
@@ -55,7 +55,7 @@ import Testing
         #expect(try center.handle(#require(URL(string: "https://other.example/settings"))) == false)
     }
 
-    @Test(arguments: [false, true]) func longerPatternWinsRegardlessOfRegistrationOrder(reverseOrder: Bool) throws {
+    @Test(arguments: [false, true]) func `longer pattern wins regardless of registration order`(reverseOrder: Bool) throws {
         var center = PathwayRouter()
         center.baseHost = "localhost"
         var selectedPattern: String?
@@ -75,7 +75,7 @@ import Testing
     }
 
     @Test(arguments: [false, true], ["2", ".well-known", "-", "z"])
-    func literalComponentBeatsPlaceholder(reverseOrder: Bool, literal: String) throws {
+    func `literal component beats placeholder`(reverseOrder: Bool, literal: String) throws {
         var center = PathwayRouter()
         center.baseHost = "localhost"
         var selected: String?
@@ -93,7 +93,7 @@ import Testing
         #expect(selected == "typed")
     }
 
-    @Test func longerLiteralPatternBeatsShorterTypedPattern() throws {
+    @Test func `longer literal pattern beats shorter typed pattern`() throws {
         var center = PathwayRouter()
         center.baseHost = "localhost"
         var selected: String?
@@ -104,7 +104,7 @@ import Testing
         #expect(selected == "literal")
     }
 
-    @Test func earlierLiteralBeatsLaterLiteral() throws {
+    @Test func `earlier literal beats later literal`() throws {
         var center = PathwayRouter()
         center.baseHost = "localhost"
         var selected: String?
@@ -116,7 +116,7 @@ import Testing
         #expect(selected == "/user/1")
     }
 
-    @Test(arguments: [false, true]) func exactBeatsPrefixForEqualPatterns(reverseOrder: Bool) throws {
+    @Test(arguments: [false, true]) func `exact beats prefix for equal patterns`(reverseOrder: Bool) throws {
         var center = PathwayRouter()
         center.baseHost = "localhost"
         var selected: PathwayMatchPolicy?
@@ -128,7 +128,7 @@ import Testing
         #expect(selected == .exact)
     }
 
-    @Test(arguments: [false, true]) func hostSpecificBeatsHostlessForEqualPatterns(reverseOrder: Bool) throws {
+    @Test(arguments: [false, true]) func `host specific beats hostless for equal patterns`(reverseOrder: Bool) throws {
         var center = PathwayRouter()
         var selected: String?
         let registrations: [(inout PathwayRouter) -> Void] = [
@@ -143,7 +143,7 @@ import Testing
         #expect(selected == "host")
     }
 
-    @Test func equalPatternsSelectFirstRegisteredHandler() throws {
+    @Test func `equal patterns select first registered handler`() throws {
         var center = PathwayRouter()
         center.baseHost = "localhost"
         var invocationOrder: [Int] = []
@@ -154,14 +154,14 @@ import Testing
         #expect(invocationOrder == [1])
     }
 
-    @Test func moduleQualifiedNamesResolve() {
+    @Test func `module qualified names resolve`() {
         let router = Pathways.PathwayRouter()
         let error: Pathways.PathwayError = .notFound(key: "id")
         #expect(router.registeredPatterns().isEmpty)
         #expect(error == .notFound(key: "id"))
     }
 
-    @Test func protocolRegistrationsUseDefaultArguments() throws {
+    @Test func `protocol registrations use default arguments`() throws {
         var center: any PathwaysProviding = PathwayRouter()
         center.baseHost = "localhost"
         var selected: [String] = []

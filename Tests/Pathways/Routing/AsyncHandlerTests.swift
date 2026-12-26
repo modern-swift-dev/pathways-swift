@@ -8,7 +8,7 @@ import Testing
         return value
     }
 
-    @Test func asyncHandleAwaitsAsyncTypedAndPathHandlers() async throws {
+    @Test func `async handle awaits async typed and path handlers`() async throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var loaded: [Int] = []
@@ -26,7 +26,7 @@ import Testing
         #expect(loaded == [7, 2])
     }
 
-    @Test func asyncHandleRunsSyncHandlersAndHonoursPrecedenceAndFallThrough() async throws {
+    @Test func `async handle runs sync handlers and honours precedence and fall through`() async throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []
@@ -45,7 +45,7 @@ import Testing
         #expect(visited == ["sync declined", "async declined", "sync dictionary"])
     }
 
-    @Test func asyncHandleRunsTheFallbackWhenEveryMatchDeclines() async throws {
+    @Test func `async handle runs the fallback when every match declines`() async throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []
@@ -61,7 +61,7 @@ import Testing
         #expect(visited == ["async", "fallback", "fallback"])
     }
 
-    @Test func asyncHandleRejectsLikeTheSynchronousHandle() async throws {
+    @Test func `async handle rejects like the synchronous handle`() async throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.allowedSchemes = ["https"]
@@ -78,7 +78,7 @@ import Testing
         }
     }
 
-    @Test func synchronousHandleThrowsWhenTheSelectedHandlerIsAsync() throws {
+    @Test func `synchronous handle throws when the selected handler is async`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         router.fallback = { _ in Issue.record("fallback ran instead of throwing") }
@@ -93,7 +93,7 @@ import Testing
         }
     }
 
-    @Test func synchronousHandleThrowsWhenFallThroughReachesAnAsyncHandler() throws {
+    @Test func `synchronous handle throws when fall through reaches an async handler`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []
@@ -113,7 +113,7 @@ import Testing
         #expect(visited == ["sync declined"])
     }
 
-    @Test func synchronousHandleIgnoresAsyncHandlersThatDoNotMatch() throws {
+    @Test func `synchronous handle ignores async handlers that do not match`() throws {
         var router = PathwayRouter()
         router.baseHost = "localhost"
         var handled = false
@@ -127,7 +127,7 @@ import Testing
         #expect(handled)
     }
 
-    @Test func asyncHandlersRegisterThroughEverySpelling() async throws {
+    @Test func `async handlers register through every spelling`() async throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"
         var visited: [String] = []
@@ -157,7 +157,7 @@ import Testing
         #expect(visited == ["host typed", "typed", "path", "host path", "path"])
     }
 
-    @Test func asyncHandlerRequiresAsyncHandleDescribesItself() {
+    @Test func `async handler requires async handle describes itself`() {
         #expect(PathwayRouterError.asyncHandlerRequiresAsyncHandle.description
             == "The selected handler is asynchronous; call the async handle(_:) instead.")
     }
