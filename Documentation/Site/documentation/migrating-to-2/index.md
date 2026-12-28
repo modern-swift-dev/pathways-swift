@@ -246,7 +246,7 @@ if case .notFound(let key) = error as? PathwayError {
 
 ### Empty values, dot segments, and explicit nil cannot be encoded
 
-**What changed:** Encoding an empty string produced a path such as `/names/` that the decoder rejects, and an explicit `nil` wrote the text `nil` into the path. A placeholder value of `.` or `..` produced a path that URL resolution collapses into a different route. All of them now throw `PathwayError.notEncodable(key:value:)`.
+**What changed:** Encoding an empty string produced a path such as `/names/` that the decoder rejects, and an explicit `nil` wrote the text `nil` into the path. A placeholder value of `.` or `..` produced a path that URL resolution collapses into a different route. All of them now throw `PathwayError.notEncodable(key:value:)`. After 2.1.0, an explicit `nil` for a query field is [omitted instead](#explicit-nil-query-fields-are-omitted).
 
 **Why:** Encoding must not produce a path that does not decode back to the same model.
 
@@ -432,5 +432,13 @@ These behavior changes come in the first release after 2.1.0.
 **What changed:** A fragment parameter whose value is not valid UTF-8 was dropped. It is now delivered without a value, like a standard parameter, and still wins over a standard one of the same name. A fragment-only URL relative to a base, such as `#complete`, now keeps the base's query. A byte-order mark at the start of a value is kept.
 
 **Why:** Handlers should receive every parameter in the URL.
+
+**What to do:** **No action.**
+
+### Explicit nil query fields are omitted
+
+**What changed:** A hand-written `encode(to:)` that encoded `nil` for a query field threw `notEncodable`. The field is now left out of the URL. For a placeholder or an array element, an explicit `nil` still throws.
+
+**Why:** Synthesized models already leave out optional fields that are `nil`.
 
 **What to do:** **No action.**

@@ -23,6 +23,9 @@ public final class PathwayEncoder: Sendable {
 
     /// Encodes a value as the path defined by its pattern.
     ///
+    /// A query field that is `nil` is omitted, whether a hand-written
+    /// `encode(to:)` skips it or encodes `nil` explicitly.
+    ///
     /// - Parameter value: A flat Encodable value that also conforms to
     ///   ``PathwayPatternProvider``.
     /// - Returns: A percent-encoded path beginning with `/`, followed by a
@@ -31,7 +34,8 @@ public final class PathwayEncoder: Sendable {
     /// - Throws: ``PathwayError/notEncodable(key:value:)`` when `value` does
     ///   not provide a compatible pattern, leaves a placeholder unfilled
     ///   (including an omitted optional value), fills one with an empty value,
-    ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it; throws
+    ///   `.`, `..`, or an explicit `nil`, has a `nil` array element, or cannot
+    ///   be represented by it; throws
     ///   ``PathwayError/unsupported`` for nested models and for arrays
     ///   other than query fields.
     public func encode(_ value: some Encodable) throws -> String {
@@ -46,6 +50,9 @@ public final class PathwayEncoder: Sendable {
 
     /// Encodes a value as a URL relative to a base URL.
     ///
+    /// A query field that is `nil` is omitted, whether a hand-written
+    /// `encode(to:)` skips it or encodes `nil` explicitly.
+    ///
     /// - Parameters:
     ///   - value: A flat Encodable value that also conforms to
     ///     ``PathwayPatternProvider``.
@@ -54,7 +61,8 @@ public final class PathwayEncoder: Sendable {
     /// - Throws: ``PathwayError/notEncodable(key:value:)`` when `value` does
     ///   not provide a compatible pattern, leaves a placeholder unfilled
     ///   (including an omitted optional value), fills one with an empty value,
-    ///   `.`, `..`, or an explicit `nil`, or cannot be represented by it as a URL; throws
+    ///   `.`, `..`, or an explicit `nil`, has a `nil` array element, or cannot
+    ///   be represented by it as a URL; throws
     ///   ``PathwayError/unsupported`` for nested models and for arrays
     ///   other than query fields.
     public func encode(_ value: some Encodable, relativeTo: URL) throws -> URL {
@@ -84,6 +92,9 @@ private class PathwayEncoderImpl: Encoder {
     /// Whether an array element is being encoded, so a nested array is rejected.
     var isEncodingElement = false
 
+    /// Where the query items of an array begin whose last element failed.
+    var failedArrayStart: Int?
+
     private var pattern: [String]
 
     /// The index of the component that opens the fragment route, if any.
@@ -92,6 +103,7 @@ private class PathwayEncoderImpl: Encoder {
     private var queryItems: [String] = []
 
     func replace(key: String, value: String) throws {
+        discardFailedArray()
         guard !isUnsupported else {
             throw PathwayError.unsupported
         }
@@ -111,6 +123,15 @@ private class PathwayEncoderImpl: Encoder {
         pattern[index] = encoded
     }
 
+    /// Omits a query field, as an absent optional is. A placeholder and an
+    /// array element cannot represent `nil`.
+    func encodeNil(for key: any CodingKey?) throws {
+        discardFailedArray()
+        guard let key, placeholderIndices[key.stringValue] == nil, !isEncodingElement else {
+            throw PathwayError.notEncodable(key: key?.stringValue, value: nil)
+        }
+    }
+
     /// Unlike a path component, a query value may be empty.
     private func appendQueryItem(key: String, value: String) throws {
         guard let name = key.addingPercentEncoding(withAllowedCharacters: .pathwayQueryAllowed),
@@ -123,8 +144,21 @@ private class PathwayEncoderImpl: Encoder {
     /// Writes a value that is not a primitive under the current coding key.
     ///
     /// UUIDs, URLs, and dates use their string forms rather than their own
-    /// Codable representations.
+    /// Codable representations. A value that fails to encode, such as an array
+    /// with an invalid element, leaves no query items behind.
     func encodeNested(_ value: some Encodable) throws {
+        discardFailedArray()
+        let queryItemCount = queryItems.count
+        defer { failedArrayStart = nil }
+        do {
+            try encodeStringForm(value)
+        } catch {
+            queryItems = Array(queryItems.prefix(queryItemCount))
+            throw error
+        }
+    }
+
+    private func encodeStringForm(_ value: some Encodable) throws {
         if let value = value as? UUID {
             try value.uuidString.encode(to: self)
         } else if let value = value as? URL {
@@ -196,7 +230,17 @@ private class PathwayEncoderImpl: Encoder {
             isUnsupported = true
             return UnsupportedUnkeyedEncodingContainer(parent: self)
         }
-        return PathwayUnkeyedEncodingContainer(parent: self)
+        discardFailedArray()
+        return PathwayUnkeyedEncodingContainer(parent: self, start: queryItems.count)
+    }
+
+    /// A field that writes another value after its array failed is replacing
+    /// the array, whose earlier elements must not stay in the URL.
+    private func discardFailedArray() {
+        if !isEncodingElement, let failedArrayStart {
+            queryItems = Array(queryItems.prefix(failedArrayStart))
+            self.failedArrayStart = nil
+        }
     }
 
     func singleValueContainer() -> any SingleValueEncodingContainer {
@@ -225,9 +269,8 @@ private struct PathwaySingleValueEncodingContainer: SingleValueEncodingContainer
         try parent.replace(key: key.stringValue, value: value.description)
     }
 
-    /// A path component cannot represent nil.
     func encodeNil() throws {
-        throw PathwayError.notEncodable(key: codingPath.last?.stringValue, value: nil)
+        try parent.encodeNil(for: codingPath.last)
     }
 
     func encode(_ value: Bool) throws {
@@ -312,9 +355,8 @@ private struct PathwayKeyedEncodingContainer<Key: CodingKey>: KeyedEncodingConta
         self.parent = parent
     }
 
-    /// A path component cannot represent nil.
     func encodeNil(forKey key: Key) throws {
-        throw PathwayError.notEncodable(key: key.stringValue, value: nil)
+        try parent.encodeNil(for: key)
     }
 
     func encode(_ value: Bool, forKey key: Key) throws {
@@ -436,6 +478,9 @@ private struct UnsupportedUnkeyedEncodingContainer: UnkeyedEncodingContainer {
 private struct PathwayUnkeyedEncodingContainer: UnkeyedEncodingContainer {
     let parent: PathwayEncoderImpl
 
+    /// Where the array's query items begin.
+    let start: Int
+
     var codingPath: [any CodingKey] {
         parent.codingPath
     }
@@ -444,13 +489,19 @@ private struct PathwayUnkeyedEncodingContainer: UnkeyedEncodingContainer {
 
     /// A query item cannot represent nil.
     mutating func encodeNil() throws {
+        parent.failedArrayStart = start
         throw PathwayError.notEncodable(key: codingPath.last?.stringValue, value: nil)
     }
 
     mutating func encode(_ value: some Encodable) throws {
         parent.isEncodingElement = true
         defer { parent.isEncodingElement = false }
-        try parent.encodeNested(value)
+        do {
+            try parent.encodeNested(value)
+        } catch {
+            parent.failedArrayStart = start
+            throw error
+        }
         count += 1
     }
 
