@@ -329,6 +329,16 @@ private struct PathwaySingleValueEncodingContainer: SingleValueEncodingContainer
         try rawEncode(value)
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func encode(_ value: Int128) throws {
+        try rawEncode(value)
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func encode(_ value: UInt128) throws {
+        try rawEncode(value)
+    }
+
     func encode(_ value: some Encodable) throws {
         try parent.encodeNested(value)
     }
@@ -415,6 +425,16 @@ private struct PathwayKeyedEncodingContainer<Key: CodingKey>: KeyedEncodingConta
         try rawEncode(value: value, key: key)
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func encode(_ value: Int128, forKey key: Key) throws {
+        try rawEncode(value: value, key: key)
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func encode(_ value: UInt128, forKey key: Key) throws {
+        try rawEncode(value: value, key: key)
+    }
+
     func encode(_ value: some Encodable, forKey key: Key) throws {
         codingPath.append(key)
         defer { codingPath.removeLast() }
@@ -461,6 +481,16 @@ private struct UnsupportedUnkeyedEncodingContainer: UnkeyedEncodingContainer {
         throw PathwayError.unsupported
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    mutating func encode(_: Int128) throws {
+        throw PathwayError.unsupported
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    mutating func encode(_: UInt128) throws {
+        throw PathwayError.unsupported
+    }
+
     mutating func nestedContainer<NestedKey: CodingKey>(keyedBy: NestedKey.Type) -> KeyedEncodingContainer<NestedKey> {
         parent.container(keyedBy: keyedBy)
     }
@@ -494,6 +524,21 @@ private struct PathwayUnkeyedEncodingContainer: UnkeyedEncodingContainer {
     }
 
     mutating func encode(_ value: some Encodable) throws {
+        try encodeElement(value)
+    }
+
+    /// The protocol's own 128-bit methods throw unless they are implemented.
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    mutating func encode(_ value: Int128) throws {
+        try encodeElement(value)
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    mutating func encode(_ value: UInt128) throws {
+        try encodeElement(value)
+    }
+
+    private mutating func encodeElement(_ value: some Encodable) throws {
         parent.isEncodingElement = true
         defer { parent.isEncodingElement = false }
         do {

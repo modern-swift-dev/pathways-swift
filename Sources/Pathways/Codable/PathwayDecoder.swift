@@ -353,6 +353,16 @@ private struct PathwayKeyedDecodingContainer<Key: CodingKey>: KeyedDecodingConta
         try parent.rawDecode(for: key)
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func decode(_: Int128.Type, forKey key: Key) throws -> Int128 {
+        try parent.rawDecode(for: key)
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func decode(_: UInt128.Type, forKey key: Key) throws -> UInt128 {
+        try parent.rawDecode(for: key)
+    }
+
     func decode<T: Decodable>(_ type: T.Type, forKey key: Key) throws -> T {
         codingPath.append(key)
         defer { codingPath.removeLast() }
@@ -461,6 +471,16 @@ private struct PathwaySingleValueDecodingContainer: SingleValueDecodingContainer
         try rawDecode()
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func decode(_: Int128.Type) throws -> Int128 {
+        try rawDecode()
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    func decode(_: UInt128.Type) throws -> UInt128 {
+        try rawDecode()
+    }
+
     func decode<T: Decodable>(_ type: T.Type) throws -> T {
         guard let key = codingPath.last else {
             return try type.init(from: parent)
@@ -502,6 +522,21 @@ private struct PathwayUnkeyedDecodingContainer: UnkeyedDecodingContainer {
     }
 
     mutating func decode<T: Decodable>(_ type: T.Type) throws -> T {
+        try decodeElement(type)
+    }
+
+    /// The protocol's own 128-bit methods throw unless they are implemented.
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    mutating func decode(_ type: Int128.Type) throws -> Int128 {
+        try decodeElement(type)
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
+    mutating func decode(_ type: UInt128.Type) throws -> UInt128 {
+        try decodeElement(type)
+    }
+
+    private mutating func decodeElement<T: Decodable>(_ type: T.Type) throws -> T {
         guard !isAtEnd else {
             throw PathwayError.notFound(key: key.stringValue)
         }
