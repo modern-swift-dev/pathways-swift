@@ -20,14 +20,11 @@ struct PathwayURLParts {
 
     init(url: URL) {
         let resolved = URLComponents(url: url, resolvingAgainstBaseURL: true)
-        // Query items are read from the URL as written, which differs from
-        // the resolved URL only when the URL is relative to a base.
-        let written = url.baseURL == nil ? resolved : URLComponents(url: url, resolvingAgainstBaseURL: false)
         self.url = url
         pathComponents = resolved.map(URL.pathwayPathComponents) ?? []
         pathAndFragmentComponents = pathComponents + (resolved.map(URL.pathwayFragmentComponents) ?? [])
-        queryItems = written?.queryItems ?? []
-        fragmentQueryItems = URL.pathwayFragmentQueryItems(in: written?.percentEncodedFragment)
+        queryItems = resolved.map(URL.pathwayQueryItems) ?? []
+        fragmentQueryItems = URL.pathwayFragmentQueryItems(in: resolved?.percentEncodedFragment)
     }
 
     /// The standard query items followed, when supported, by fragment query items.

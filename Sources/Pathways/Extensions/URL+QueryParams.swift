@@ -2,7 +2,16 @@ import Foundation
 
 extension URL {
 
+    /// The standard query items. `URLComponents.queryItems` would drop a
+    /// leading byte-order mark.
+    static func pathwayQueryItems(of urlComponents: URLComponents) -> [URLQueryItem] {
+        (urlComponents.percentEncodedQueryItems ?? []).map { item in
+            URLQueryItem(name: item.name.pathwayPercentDecoded ?? "", value: item.value?.pathwayPercentDecoded)
+        }
+    }
+
     /// The query items following a fragment route, such as `#/route?a=1`.
+    /// A value that is not valid UTF-8 is `nil`, as in a standard query item.
     static func pathwayFragmentQueryItems(in fragment: String?) -> [URLQueryItem] {
         var items: [URLQueryItem] = []
         forEachFragmentParameter(in: fragment) { name, value in
@@ -22,17 +31,10 @@ extension URL {
             let equals = pair.firstIndex(of: "=") ?? pair.endIndex
             let encodedName = pair[..<equals]
             let encodedValue = equals == pair.endIndex ? nil : pair[pair.index(after: equals)...]
-            guard !encodedName.isEmpty, let name = String(encodedName).removingPercentEncoding else {
+            guard !encodedName.isEmpty, let name = encodedName.pathwayPercentDecoded else {
                 continue
             }
-            guard let encodedValue else {
-                body(name, nil)
-                continue
-            }
-            guard let value = String(encodedValue).removingPercentEncoding else {
-                continue
-            }
-            body(name, value)
+            body(name, encodedValue?.pathwayPercentDecoded)
         }
     }
 

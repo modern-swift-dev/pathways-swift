@@ -426,3 +426,11 @@ These behavior changes come in the first release after 2.1.0.
 **Why:** Only URLs that really have no host should reach the handlers for them.
 
 **What to do:** **No action.**
+
+### Rare parameters are no longer lost
+
+**What changed:** A fragment parameter whose value is not valid UTF-8 was dropped. It is now delivered without a value, like a standard parameter, and still wins over a standard one of the same name. A fragment-only URL relative to a base, such as `#complete`, now keeps the base's query. A byte-order mark at the start of a value is kept.
+
+**Why:** Handlers should receive every parameter in the URL.
+
+**What to do:** **No action.**

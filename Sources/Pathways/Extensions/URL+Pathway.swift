@@ -6,6 +6,17 @@ extension CharacterSet {
     static let pathwayQueryAllowed = urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+#"))
 }
 
+extension StringProtocol {
+    /// The text with its percent-escapes decoded, or `nil` when they are not
+    /// valid UTF-8.
+    ///
+    /// Foundation can drop a byte-order mark from the start of the text it
+    /// decodes, so decode it after another character.
+    var pathwayPercentDecoded: String? {
+        ".\(self)".removingPercentEncoding.map { String(Substring($0.utf8.dropFirst())) }
+    }
+}
+
 extension URL {
 
     /// Split before decoding so escaped delimiters remain part of their value.
@@ -35,7 +46,7 @@ extension URL {
         if components.last == "" {
             components.removeLast()
         }
-        return components.map { String($0).removingPercentEncoding ?? String($0) }
+        return components.map { $0.pathwayPercentDecoded ?? String($0) }
     }
 
 }
