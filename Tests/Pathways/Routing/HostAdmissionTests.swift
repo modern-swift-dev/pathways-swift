@@ -129,6 +129,20 @@ import Testing
         #expect(try router.handle(#require(URL(string: "myapp:///settings"))) == false)
     }
 
+    /// The host's escapes are not valid UTF-8, so `URL.host` reports none.
+    @Test(arguments: ["https://%FF.evil.com/settings", "myapp://%FF/settings", "https://user@%C3%28.example:80/settings"])
+    func `a URL with an undecodable host is not hostless`(_ address: String) async throws {
+        var router = PathwayRouter()
+        router.register(host: "example.com", path: "/settings") { _ in Issue.record("undecodable host matched a host") }
+        router.register(path: "/settings") { _ in Issue.record("undecodable host reached a hostless registration") }
+        router.fallback = { _ in Issue.record("undecodable host reached the fallback") }
+        let url = try #require(URL(string: address))
+
+        #expect(try await router.handle(url) == false)
+        let handleSynchronously: @MainActor (URL) throws -> Bool = { try router.handle($0) }
+        #expect(try handleSynchronously(url) == false)
+    }
+
     @Test func `host specific registrations never match a hostless URL`() throws {
         var router = PathwayRouter()
         router.register(host: "", path: "/settings") { _ in Issue.record("empty host matched a hostless URL") }

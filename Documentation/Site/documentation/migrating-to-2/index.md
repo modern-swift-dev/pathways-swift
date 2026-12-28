@@ -418,3 +418,11 @@ These behavior changes come in the first release after 2.1.0.
 **Why:** Other malformed values already throw, and converting an infinite value to an `Int` in a handler crashes the app.
 
 **What to do:** **No action** for well-formed values.
+
+### URLs with an undecodable host are rejected
+
+**What changed:** A host whose percent-escapes are not valid UTF-8, as in `https://%FF.example.com/a`, was treated as no host. While `baseHost` was empty, such a URL reached hostless registrations and the fallback. The router now rejects it.
+
+**Why:** Only URLs that really have no host should reach the handlers for them.
+
+**What to do:** **No action.**

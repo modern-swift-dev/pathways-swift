@@ -221,7 +221,8 @@ public struct PathwayRouter: PathwaysProviding {
             host = urlHost
         } else {
             // A custom-scheme URL such as myapp:///products/42 has no host.
-            guard baseHost.isEmpty else {
+            // One whose escapes are not valid UTF-8 appears only when encoded.
+            guard baseHost.isEmpty, url.host(percentEncoded: true)?.isEmpty ?? true else {
                 return nil
             }
             host = nil
