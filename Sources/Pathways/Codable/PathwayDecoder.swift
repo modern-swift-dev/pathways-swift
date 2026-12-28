@@ -32,7 +32,9 @@ public final class PathwayDecoder: Sendable {
     /// - Throws: ``PathwayError/notDecodable(key:value:)`` when the type or a
     ///   path component cannot be decoded or the URL has no scheme,
     ///   ``PathwayError/notFound(key:)`` when a required coding key has no
-    ///   placeholder value or query parameter, or ``PathwayError/invalidURL`` when the URL path
+    ///   placeholder value or query parameter, ``PathwayError/unsupported``
+    ///   for nested models, for enums with associated values, and for arrays
+    ///   other than query fields, or ``PathwayError/invalidURL`` when the URL path
     ///   does not match the pattern.
     public func decode<T: Decodable>(_ type: T.Type, from: URL) throws -> T {
         guard let decodableType = type as? any PathwayPatternProvider.Type else {
@@ -62,7 +64,13 @@ public final class PathwayDecoder: Sendable {
             components: parts.pathAndFragmentComponents,
             queryItems: parts.queryItems(supportFragmentParams: supportFragmentParams)
         )
-        return try type.init(from: decoder)
+        do {
+            return try type.init(from: decoder)
+        } catch let DecodingError.typeMismatch(mismatched, _) where mismatched == type {
+            // How a synthesized enum with associated values, which nests a
+            // keyed container, rejects the route's keys.
+            throw PathwayError.unsupported
+        }
     }
 }
 
@@ -75,6 +83,13 @@ public final class PathwayDecoder: Sendable {
 
 /// Internal implementation of the decoder, that actually does the parsing, and validations
 private final class PathwayDecoderImpl: Decoder {
+
+    /// What a field's type last read from the URL.
+    private enum LastRead {
+        case nothing
+        case array
+        case missingValue
+    }
 
     /// The coding path
     var codingPath: [any CodingKey] = []
@@ -93,6 +108,9 @@ private final class PathwayDecoderImpl: Decoder {
 
     /// The array element being decoded, which every key reads while set.
     var element: String?
+
+    /// The last read of the absent field that `decodeMissing` is decoding.
+    private var lastRead = LastRead.nothing
 
     func keys<Key: CodingKey>(_: Key.Type) -> [Key] {
         let placeholders = componentsByKey.keys.compactMap { Key(stringValue: $0) }
@@ -131,6 +149,7 @@ private final class PathwayDecoderImpl: Decoder {
               componentsByKey[key.stringValue] == nil else {
             throw PathwayError.unsupported
         }
+        lastRead = .array
         return PathwayUnkeyedDecodingContainer(parent: self, key: key, values: queryValuesByKey[key.stringValue] ?? [])
     }
 
@@ -194,6 +213,27 @@ private final class PathwayDecoderImpl: Decoder {
         }
     }
 
+    /// Decodes a field that is absent from the URL.
+    ///
+    /// Only an array may be absent, and it decodes as empty. A type that is
+    /// unsupported whatever the URL holds throws `unsupported`. Any other type
+    /// throws `notFound`, even one that catches the error and supplies a value
+    /// of its own.
+    func decodeMissing<T: Decodable>(_ type: T.Type, for key: any CodingKey) throws -> T {
+        lastRead = .nothing
+        do {
+            let value = try decodeNested(type, for: key)
+            if lastRead == .array {
+                return value
+            }
+        } catch {
+            if lastRead == .array || (lastRead == .nothing && error as? PathwayError == .unsupported) {
+                throw error
+            }
+        }
+        throw PathwayError.notFound(key: key.stringValue)
+    }
+
     /// A placeholder's path component, which the matcher guarantees is not
     /// empty, or else the same-named query value, which may be empty.
     func component(for key: any CodingKey) throws -> String {
@@ -204,6 +244,7 @@ private final class PathwayDecoderImpl: Decoder {
             return value
         }
         guard let value = queryByKey[key.stringValue] else {
+            lastRead = .missingValue
             throw PathwayError.notFound(key: key.stringValue)
         }
         return value
@@ -301,7 +342,7 @@ private struct PathwayKeyedDecodingContainer<Key: CodingKey>: KeyedDecodingConta
         codingPath.append(key)
         defer { codingPath.removeLast() }
 
-        return try parent.decodeNested(type, for: key)
+        return try contains(key) ? parent.decodeNested(type, for: key) : parent.decodeMissing(type, for: key)
     }
 
     func nestedContainer<NestedKey: CodingKey>(keyedBy _: NestedKey.Type, forKey _: Key) throws -> KeyedDecodingContainer<NestedKey> {

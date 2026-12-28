@@ -402,3 +402,11 @@ These behavior changes come in the first release after 2.1.0.
 **Why:** A query after the `#` is part of the fragment, so decoding the encoded URL threw `notFound` for required fields and lost optional and array fields.
 
 **What to do:** Update web pages that read these parameters from the fragment of a generated URL to read them from the query. Incoming URLs that carry parameters after the fragment route still decode when the registration sets `supportFragmentParams: true`.
+
+### Missing required fields always throw
+
+**What changed:** A required query field that was absent from the URL could still decode when its type handled the failure itself: an enum became its `.unknown` case, and a property wrapper that uses `try?` became `nil`. Decoding now throws `PathwayError.notFound(key:)` for the field, as `JSONDecoder` reports a missing key. A value that is present but invalid still uses the type's own fallback.
+
+**Why:** The handler ran with a value that the URL never contained.
+
+**What to do:** Declare a field that may be absent as optional. Where a property wrapper supplied `nil` for an absent field, use a plain optional property instead, or decode the field yourself in `init(from:)`.
