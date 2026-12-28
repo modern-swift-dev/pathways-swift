@@ -16,6 +16,16 @@ import Testing
         #expect(fallbackRequests.first?.queryItems.map(\.value) == ["1", "2"])
     }
 
+    @Test func `the fallback's request leaves out fragment parameters`() throws {
+        var router = PathwayRouter()
+        router.baseHost = "localhost"
+        var received: [String: String]?
+        router.fallback = { received = $0.parameters }
+
+        #expect(try router.handle(#require(URL(string: "https://localhost/unknown?a=1#r?token=b"))))
+        #expect(received == ["a": "1"])
+    }
+
     @Test func `fallback runs when every match declines`() throws {
         var router: any PathwaysProviding = PathwayRouter()
         router.baseHost = "localhost"

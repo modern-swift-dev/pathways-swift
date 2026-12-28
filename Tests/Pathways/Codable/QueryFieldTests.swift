@@ -78,6 +78,17 @@ struct QueryFieldTests {
         #expect(try PathwayDecoder.shared.decode(SearchRoute.self, from: url) == route)
     }
 
+    /// Many servers read a literal `+` in a query as a space.
+    @Test func `plus signs and separators in a query are escaped`() throws {
+        let route = SearchRoute(category: "a+b", campaign: "1+2&3=4#5", page: 1)
+        #expect(try PathwayEncoder.shared.encode(route) == "/search/a+b?campaign=1%2B2%263%3D4%235&page=1")
+    }
+
+    @Test func `the decoder leaves out fragment parameters`() throws {
+        let url = try #require(URL(string: "https://localhost/search/books?page=1#r?page=2&campaign=summer"))
+        #expect(try PathwayDecoder.shared.decode(SearchRoute.self, from: url) == SearchRoute(category: "books", page: 1))
+    }
+
     @Test func `scalar query fields round trip`() throws {
         let route = try TypedQueryRoute(
             id: #require(UUID(uuidString: "E621E1F8-C36C-495A-93FC-0C247A3E6E5F")),

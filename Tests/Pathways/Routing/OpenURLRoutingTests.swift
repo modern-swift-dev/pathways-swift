@@ -47,12 +47,15 @@
             #expect(id == 7)
         }
 
-        /// Compiling is the assertion: the modifier is available on any view.
-        @Test func `modifier is available on views`() {
+        /// SwiftUI delivers URLs through a private bridge that only a running
+        /// app's scene provides, so a test cannot open one. The tests above
+        /// cover the action that the modifier installs.
+        @Test func `modifier wraps the view`() {
             var router = PathwayRouter()
             router.register(path: "/settings") { _ in }
 
-            _ = Text("Content").onOpenURL(routingTo: router) { _ in }
+            let view: Any = Text("Content").onOpenURL(routingTo: router) { _ in }
+            #expect(!(view is Text))
         }
     }
 #endif

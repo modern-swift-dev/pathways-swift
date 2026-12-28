@@ -37,6 +37,24 @@ import Testing
         #expect(router.registeredHosts() == ["example.com"])
     }
 
+    @Test(arguments: ["https://example.com/user/1", "https://EXAMPLE.com/user/1"])
+    func `typed registrations match hosts case insensitively`(_ address: String) throws {
+        var router = PathwayRouter()
+        router.register(host: "Example.COM", TestSingleFieldPathway.self) { _, _ in }
+        #expect(try router.handle(#require(URL(string: address))))
+        #expect(router.registeredHosts() == ["example.com"])
+    }
+
+    @Test func `registered hosts and patterns are sorted`() {
+        var router = PathwayRouter()
+        router.register(host: "b.example", path: "/c") { _ in }
+        router.register(host: "C.example", path: "/a") { _ in }
+        router.register(host: "a.example", TestSingleFieldPathway.self) { _, _ in }
+        router.register(path: "/b") { _ in }
+        #expect(router.registeredHosts() == ["a.example", "b.example", "c.example"])
+        #expect(router.registeredPatterns() == ["/a", "/b", "/c", "/user/:id"])
+    }
+
     @Test func `base host matches case insensitively`() throws {
         var router = PathwayRouter()
         router.baseHost = "Base.Example"
@@ -85,6 +103,18 @@ import Testing
 
         router.allowedSchemes = nil
         #expect(try router.handle(#require(URL(string: "ftp://example.com/a"))))
+    }
+
+    @Test func `reset keeps the scheme restriction and base host`() throws {
+        var router = PathwayRouter()
+        router.baseHost = "example.com"
+        router.allowedSchemes = ["https"]
+        router.reset()
+        router.register(path: "/a") { _ in }
+
+        #expect(router.allowedSchemes == ["https"])
+        #expect(try router.handle(#require(URL(string: "https://example.com/a"))))
+        #expect(try router.handle(#require(URL(string: "http://example.com/a"))) == false)
     }
 
     @Test func `allowed schemes apply through protocol`() throws {
