@@ -43,7 +43,9 @@ public final class PathwayDecoder: Sendable {
 
         let parts = PathwayURLParts(url: from)
 
-        guard PathwayMatcher(pattern: decodableType.pattern, matching: .prefix).matches(parts) else {
+        // A computed pattern may change between two reads.
+        let pattern = decodableType.pattern
+        guard PathwayMatcher(pattern: pattern, matching: .prefix).matches(parts) else {
             throw PathwayError.invalidURL
         }
 
@@ -51,7 +53,7 @@ public final class PathwayDecoder: Sendable {
             throw PathwayError.notDecodable(key: nil, value: nil)
         }
 
-        return try decodeMatched(type, from: parts, pattern: decodableType.pattern, supportFragmentParams: false)
+        return try decodeMatched(type, from: parts, pattern: pattern, supportFragmentParams: false)
     }
 
     /// The router has already validated the pattern against these path

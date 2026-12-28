@@ -48,6 +48,9 @@ struct PathwayMatcher: Sendable {
         case placeholder
     }
 
+    /// The pattern this matcher was created from.
+    let pattern: String
+
     private let components: [Component]
     private let matching: PathwayMatchPolicy
 
@@ -57,6 +60,7 @@ struct PathwayMatcher: Sendable {
 
     /// Creates a matcher whose `:` components are placeholders.
     init(pattern: String, matching: PathwayMatchPolicy) {
+        self.pattern = pattern
         let parts = pattern.split(separator: "/")
         components = parts.map { $0.hasPrefix(":") ? .placeholder : .literal(String($0)) }
         fragmentIndex = parts.firstIndex { $0.hasPrefix("#") }
@@ -65,6 +69,7 @@ struct PathwayMatcher: Sendable {
 
     /// Creates a matcher whose components are all literals.
     init(path: String, matching: PathwayMatchPolicy) {
+        pattern = path
         let parts = path.split(separator: "/")
         components = parts.map { .literal(String($0)) }
         fragmentIndex = parts.firstIndex { $0.hasPrefix("#") }

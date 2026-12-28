@@ -17,8 +17,12 @@ protocol PathwayHandling: Sendable {
     var isAsync: Bool { get }
 
     /// Execute the logic of a synchronous handler, reporting whether it handled the URL
-    @MainActor func handle(_ parts: PathwayURLParts) throws -> PathwayHandlerResult
+    /// - parameter matcher: The matcher that matched the URL. The handler's
+    ///   current pattern may have changed since.
+    @MainActor func handle(_ parts: PathwayURLParts, matchedBy matcher: PathwayMatcher) throws -> PathwayHandlerResult
 
     /// Execute the logic of any handler, reporting whether it handled the URL
-    @MainActor func handle(_ parts: PathwayURLParts) async throws -> PathwayHandlerResult
+    /// - parameter matcher: The matcher that matched the URL. The handler's
+    ///   current pattern may have changed since.
+    @MainActor func handle(_ parts: PathwayURLParts, matchedBy matcher: PathwayMatcher) async throws -> PathwayHandlerResult
 }

@@ -163,11 +163,11 @@ public struct PathwayRouter: PathwaysProviding {
         guard let candidates = candidates(for: url) else {
             return false
         }
-        for handler in candidates.handlers {
-            guard !handler.isAsync else {
+        for match in candidates.matches {
+            guard !match.handler.isAsync else {
                 throw PathwayRouterError.asyncHandlerRequiresAsyncHandle
             }
-            if try handler.handle(candidates.parts) == .handled {
+            if try match.handler.handle(candidates.parts, matchedBy: match.matcher) == .handled {
                 return true
             }
         }
@@ -193,8 +193,8 @@ public struct PathwayRouter: PathwaysProviding {
         guard let candidates = candidates(for: url) else {
             return false
         }
-        for handler in candidates.handlers {
-            let result = try await handler.handle(candidates.parts)
+        for match in candidates.matches {
+            let result = try await match.handler.handle(candidates.parts, matchedBy: match.matcher)
             if result == .handled {
                 return true
             }
@@ -250,7 +250,7 @@ public struct PathwayRouter: PathwaysProviding {
             }
             return lhs.offset < rhs.offset
         }
-        return Candidates(parts: parts, handlers: ranked.map(\.element.handler))
+        return Candidates(parts: parts, matches: ranked.map(\.element))
     }
 
     @MainActor private func runFallback(for parts: PathwayURLParts) -> Bool {
@@ -264,7 +264,7 @@ public struct PathwayRouter: PathwaysProviding {
     /// The handlers matching a URL, most specific first.
     private struct Candidates {
         let parts: PathwayURLParts
-        let handlers: [any PathwayHandling]
+        let matches: [Match]
     }
 
     /// A handler that matched a URL, with the matcher it matched with.
