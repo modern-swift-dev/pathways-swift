@@ -394,3 +394,11 @@ These behavior changes come in the first release after 2.1.0.
 **Why:** Comparing the path and the fragment as one list mixed them up: `/items#top/#edit` decoded against `/items/:id/#edit` with `id` set to `#top`.
 
 **What to do:** Nothing, unless you relied on `%23` matching. In that case declare the channel as a placeholder, such as `/channels/:name`, which decodes `%23swift` as `#swift`.
+
+### Fragment routes encode their query before the fragment
+
+**What changed:** A model with the pattern `/callback/#complete` and a `token` field encoded to `/callback/#complete?token=a`. It now encodes to `/callback/?token=a#complete`.
+
+**Why:** A query after the `#` is part of the fragment, so decoding the encoded URL threw `notFound` for required fields and lost optional and array fields.
+
+**What to do:** Update web pages that read these parameters from the fragment of a generated URL to read them from the query. Incoming URLs that carry parameters after the fragment route still decode when the registration sets `supportFragmentParams: true`.

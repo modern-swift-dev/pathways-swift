@@ -262,6 +262,8 @@ router.register(
 
 This supports a URL such as `https://example.com/callback#complete?token=abc`. A typed registration that opts in also decodes its query fields from fragment parameters, which win over standard parameters of the same name. Fragment handling is experimental.
 
+Encoding a route whose pattern names a fragment writes its query fields before the `#`, as in `/callback/?token=abc#complete`. That URL decodes with or without `supportFragmentParams`.
+
 A fragment takes part in matching only when the pattern names one, as `/callback/#complete` does. The URL's fragment must then start where the pattern's does: `/callback/%23complete` has no fragment, so it doesn't match. When the pattern names no fragment, the URL's is ignored, so `/products/42#reviews` matches like `/products/42`.
 
 A parameter without a value, such as `?debug`, is delivered as an empty string. When a name repeats, the last value wins. A `+` stays a literal plus sign, so percent-encode spaces as `%20`.

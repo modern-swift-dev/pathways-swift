@@ -26,7 +26,8 @@ public final class PathwayEncoder: Sendable {
     /// - Parameter value: A flat Encodable value that also conforms to
     ///   ``PathwayPatternProvider``.
     /// - Returns: A percent-encoded path beginning with `/`, followed by a
-    ///   query string when the value has non-placeholder fields.
+    ///   query string when the value has non-placeholder fields. The query
+    ///   precedes a fragment route, as in `/callback/?token=a#complete`.
     /// - Throws: ``PathwayError/notEncodable(key:value:)`` when `value` does
     ///   not provide a compatible pattern, leaves a placeholder unfilled
     ///   (including an omitted optional value), fills one with an empty value,
@@ -84,6 +85,9 @@ private class PathwayEncoderImpl: Encoder {
     var isEncodingElement = false
 
     private var pattern: [String]
+
+    /// The index of the component that opens the fragment route, if any.
+    private let fragmentIndex: Int?
     private var placeholderIndices: [String: [Int]] = [:]
     private var queryItems: [String] = []
 
@@ -144,15 +148,19 @@ private class PathwayEncoderImpl: Encoder {
             if let first = unfilled.min(by: { $0.index < $1.index }) {
                 throw PathwayError.notEncodable(key: first.key, value: nil)
             }
-            let path = "/\(pattern.joined(separator: "/"))"
-            return queryItems.isEmpty ? path : "\(path)?\(queryItems.joined(separator: "&"))"
+            let query = queryItems.isEmpty ? "" : "?\(queryItems.joined(separator: "&"))"
+            guard let fragmentIndex, !query.isEmpty else {
+                return "/\(pattern.joined(separator: "/"))\(query)"
+            }
+            // A query after the "#" would be part of the fragment.
+            let path = pattern[..<fragmentIndex].map { "\($0)/" }.joined()
+            return "/\(path)\(query)\(pattern[fragmentIndex...].joined(separator: "/"))"
         }
     }
 
     init(pattern: String) {
         self.pattern = pattern.split(separator: "/").map { String($0) }
-        // The first component starting with "#" opens the fragment route.
-        let fragmentIndex = self.pattern.firstIndex { $0.hasPrefix("#") }
+        fragmentIndex = self.pattern.firstIndex { $0.hasPrefix("#") }
         // Reverse order lets each encoded key consume its first remaining
         // placeholder in constant time without searching substituted values.
         for index in self.pattern.indices.reversed() {
