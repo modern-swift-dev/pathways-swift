@@ -32,19 +32,14 @@ struct ProductRoute: Pathway {
         check(withDate < noDate * 4, "A date makes decoding 4x slower or more.")
 
         let route = ProductRoute(id: 42, ref: "mail", at: Date(timeIntervalSince1970: 1_700_000_000.123))
-        try measure("encode, fractional date", iterations: 20000) {
+        let encoding = try measure("encode, fractional date", iterations: 20000) {
             _ = try PathwayEncoder.shared.encode(route)
         }
+        check(encoding < withDate * 4, "Encoding a route costs over 4x more than decoding it.")
 
-        var router = PathwayRouter()
-        router.baseHost = "example.com"
-        for index in 0 ..< 100 {
-            router.register(path: "/section\(index)/page", matching: .exact) { _ in .handled }
-        }
-        router.register(ProductRoute.self) { _, _ in .handled }
-        try measure("handle typed, 100 other registrations", iterations: 20000) {
-            _ = try router.handle(plain)
-        }
+        let alone = try measureTypedRouting(besides: 0)
+        let among100 = try measureTypedRouting(besides: 100)
+        check(among100 < alone * 5, "Routing among 100 other registrations costs over 5x more than routing alone.")
 
         let declines100 = try measureDeclines(100)
         let declines1000 = try measureDeclines(1000)
@@ -60,6 +55,19 @@ struct ProductRoute: Pathway {
             exit(1)
         }
         print("\nNo regressions.")
+    }
+
+    private static func measureTypedRouting(besides count: Int) throws -> Double {
+        var router = PathwayRouter()
+        router.baseHost = "example.com"
+        for index in 0 ..< count {
+            router.register(path: "/section\(index)/page", matching: .exact) { _ in .handled }
+        }
+        router.register(ProductRoute.self) { _, _ in .handled }
+        let url = try url("https://example.com/products/42?ref=mail")
+        return try measure("handle typed, \(count) other registrations", iterations: 20000) {
+            _ = try router.handle(url)
+        }
     }
 
     private static func measureDeclines(_ count: Int) throws -> Double {

@@ -8,7 +8,8 @@ let package = Package(
         .macOS(.v15)
     ],
     dependencies: [
-        .package(path: "../..")
+        // Named, so the package builds from a checkout folder with any name.
+        .package(name: "pathways-swift", path: "../..")
     ],
     targets: [
         .executableTarget(
