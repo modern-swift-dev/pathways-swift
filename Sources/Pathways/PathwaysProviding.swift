@@ -3,7 +3,9 @@ import Foundation
 /// Describes a router that dispatches incoming URLs to registered handlers.
 ///
 /// Implement this protocol to provide a custom routing center compatible with
-/// Pathways route registrations.
+/// Pathways route registrations. Implement both the synchronous and the
+/// asynchronous `handle(_:)`; the compiler does not report a missing
+/// asynchronous one.
 public protocol PathwaysProviding: Sendable {
 
     /// The host accepted by registrations that do not specify their own host.
@@ -139,6 +141,9 @@ public protocol PathwaysProviding: Sendable {
     ///   declines and there is no fallback.
     /// - Throws: Any error thrown while decoding a matching typed route. A
     ///   decode error stops routing rather than falling through.
+    /// - Important: Implement both forms of `handle(_:)`. A conforming type
+    ///   that has only the synchronous one still compiles, because it also
+    ///   satisfies this requirement, but it cannot run asynchronous handlers.
     @MainActor func handle(_ url: URL) async throws -> Bool
 
     /// Removes one registration.
@@ -481,6 +486,9 @@ public extension PathwaysProviding {
     ///     URL parameters. The handler always handles the URL.
     /// - Returns: An identifier that ``unregister(_:)`` accepts to remove
     ///   this registration.
+    /// - Important: This form ignores a ``PathwayHandlerResult`` that the
+    ///   closure's only expression returns. Write `return` before that
+    ///   expression to select the form that can decline.
     @discardableResult
     mutating func register<T: Pathway>(
         host: String,
@@ -516,6 +524,9 @@ public extension PathwaysProviding {
     ///     URL parameters. The handler always handles the URL.
     /// - Returns: An identifier that ``unregister(_:)`` accepts to remove
     ///   this registration.
+    /// - Important: This form ignores a ``PathwayHandlerResult`` that the
+    ///   closure's only expression returns. Write `return` before that
+    ///   expression to select the form that can decline.
     /// - Important: A hostless registration can handle URLs whose host equals
     ///   ``baseHost`` or a host declared by another registration, and URLs
     ///   without a host while ``baseHost`` is empty.
@@ -552,6 +563,9 @@ public extension PathwaysProviding {
     ///     handler always handles the URL.
     /// - Returns: An identifier that ``unregister(_:)`` accepts to remove
     ///   this registration.
+    /// - Important: This form ignores a ``PathwayHandlerResult`` that the
+    ///   closure's only expression returns. Write `return` before that
+    ///   expression to select the form that can decline.
     @discardableResult
     mutating func register(
         host: String,
@@ -585,6 +599,9 @@ public extension PathwaysProviding {
     ///     handler always handles the URL.
     /// - Returns: An identifier that ``unregister(_:)`` accepts to remove
     ///   this registration.
+    /// - Important: This form ignores a ``PathwayHandlerResult`` that the
+    ///   closure's only expression returns. Write `return` before that
+    ///   expression to select the form that can decline.
     /// - Important: A hostless registration can handle URLs whose host equals
     ///   ``baseHost`` or a host declared by another registration, and URLs
     ///   without a host while ``baseHost`` is empty.

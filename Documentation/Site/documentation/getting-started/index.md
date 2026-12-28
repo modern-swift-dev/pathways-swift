@@ -58,7 +58,7 @@ let decoded = try PathwayDecoder.shared.decode(ProfileRoute.self, from: url)
 
 ## Route incoming URLs
 
-Create a routing center, register handlers, and pass URLs to `handle(_:)` on the main actor. It returns `true` after a matching handler runs and `false` when no registered host and route match.
+Create a routing center, register handlers, and pass URLs to `handle(_:)` on the main actor. It returns `true` when a handler or the router's `fallback` handled the URL, and `false` when nothing did.
 
 ```swift
 var router = PathwayRouter()
@@ -73,6 +73,6 @@ let handled = try router.handle(url)
 
 ## Compare the result
 
-Use the boolean result to distinguish an unmatched URL from a handled one. Decode and handler failures throw, so invalid input stays separate from a URL that simply has no registration.
+Use the boolean result to distinguish an unhandled URL from a handled one. A matching URL whose values cannot be decoded throws instead, so invalid input stays separate from a URL that simply has no registration. Handlers cannot throw; report their errors inside the handler.
 
 Continue with the [documentation hub](/docs/pathways-swift/documentation/) for coding keys, supported values, routing behavior, and API reference.

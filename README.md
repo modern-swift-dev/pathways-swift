@@ -16,7 +16,9 @@ router.register(host: "example.com", ProductRoute.self) { route, query in
 }
 
 let url = URL(string: "https://example.com/products/42?campaign=summer")!
-try router.handle(url)
+if try !router.handle(url) {
+    print("No route for \(url)")
+}
 ```
 
 ## Features
@@ -117,7 +119,7 @@ router.register(host: "example.com", ProductRoute.self) { route, query in
 let handled = try router.handle(url)
 ```
 
-The handler executes on the main actor. `handle(_:)` returns `false` when no route matches and throws when a matched typed route cannot be decoded.
+The handler executes on the main actor. `handle(_:)` returns `true` when a handler or the [fallback](#fallback) handled the URL, and `false` when nothing did. It throws when a matched typed route cannot be decoded. Handlers cannot throw, so report their own errors inside the handler.
 
 ## Route patterns
 
@@ -283,6 +285,21 @@ router.register(
 
 This supports a URL such as `https://example.com/callback#complete?token=abc`. A typed registration that opts in also decodes its query fields from fragment parameters, which win over standard parameters of the same name. Fragment handling is experimental.
 
+Only parameters after a `?` in the fragment are delivered. Sign-in services that redirect to a URL such as `https://example.com/callback#access_token=abc` put them directly in the fragment, so read it from the request's URL:
+
+```swift
+router.register(host: "example.com", path: "/callback") { request in
+    let fragment = URLComponents(url: request.url, resolvingAgainstBaseURL: true)?.percentEncodedFragment
+    var parameters = URLComponents()
+    parameters.percentEncodedQuery = fragment
+    guard let token = parameters.queryItems?.first(where: { $0.name == "access_token" })?.value else {
+        return .declined
+    }
+    completeSignIn(token: token)
+    return .handled
+}
+```
+
 Encoding a route whose pattern names a fragment writes its query fields before the `#`, as in `/callback/?token=abc#complete`. That URL decodes with or without `supportFragmentParams`.
 
 A fragment takes part in matching only when the pattern names one, as `/callback/#complete` does. The URL's fragment must then start where the pattern's does: `/callback/%23complete` has no fragment, so it doesn't match. When the pattern names no fragment, the URL's is ignored, so `/products/42#reviews` matches like `/products/42`.
@@ -325,7 +342,19 @@ router.register(host: "example.com", path: "/checkout") { request in
 }
 ```
 
-`handle(_:)` returns `false` when every matching handler declines. Handlers that receive the parameter dictionary don't return a result and always count as handled. Declining is the handler's choice only: a typed route that fails to decode still throws.
+`handle(_:)` returns `false` when every matching handler declines and there is no fallback. Handlers that receive the parameter dictionary don't return a result and always count as handled. Declining is the handler's choice only: a typed route that fails to decode still throws.
+
+Write `return` when the handler only calls a function that returns a `PathwayHandlerResult`. Without it, Swift picks the parameter-dictionary form, which ignores the result, so a `.declined` is lost. The compiler warns that the result of the call is unused:
+
+```swift
+// Always counts as handled.
+router.register(host: "example.com", ProductRoute.self) { route, _ in open(route) }
+
+// Declines when open(_:) does.
+router.register(host: "example.com", ProductRoute.self) { route, _ in return open(route) }
+```
+
+Annotating the closure's result, as in `{ route, _ -> PathwayHandlerResult in open(route) }`, works too.
 
 ### Fallback
 
@@ -386,7 +415,34 @@ struct ShopApp: App {
 }
 ```
 
-URLs that no registration handles are not errors; set the router's `fallback` to handle them. The modifier is compiled only where SwiftUI exists, so Linux builds are unaffected.
+URLs that no registration handles are not errors; set the router's `fallback` to handle them.
+
+Each URL is routed in its own task. When two links open in quick succession, a slow asynchronous handler for the first can finish after the second one's. If that would leave the wrong screen open, check after awaiting that the link is still the latest one before you navigate.
+
+On macOS, SwiftUI delivers universal links as user activities, which the modifier doesn't receive. Route them as well:
+
+```swift
+ContentView()
+    .onOpenURL(routingTo: router) { error in
+        print("Could not route URL: \(error)")
+    }
+    #if os(macOS)
+    .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+        guard let url = activity.webpageURL else {
+            return
+        }
+        Task {
+            do {
+                _ = try await router.handle(url)
+            } catch {
+                print("Could not route URL: \(error)")
+            }
+        }
+    }
+    #endif
+```
+
+The modifier is compiled only where SwiftUI exists, so Linux builds are unaffected.
 
 ## Examples
 

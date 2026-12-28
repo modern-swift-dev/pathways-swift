@@ -9,6 +9,10 @@
         /// The modifier routes with the router value supplied when the view's
         /// body is evaluated.
         ///
+        /// Each URL is routed in its own task, so when two open in quick
+        /// succession, a slow asynchronous handler for the first can finish
+        /// after the second one's.
+        ///
         /// ```swift
         /// ContentView()
         ///     .onOpenURL(routingTo: router) { error in
@@ -23,6 +27,9 @@
         ///     cannot be decoded. URLs that no registration handles are not
         ///     errors; use the router's ``PathwaysProviding/fallback`` for them.
         /// - Returns: A view that routes opened URLs.
+        /// - Important: On macOS, SwiftUI delivers universal links only as user
+        ///   activities. Route them from
+        ///   `onContinueUserActivity(NSUserActivityTypeBrowsingWeb)`.
         func onOpenURL(
             routingTo router: some PathwaysProviding,
             onError: @escaping @MainActor @Sendable (any Error) -> Void

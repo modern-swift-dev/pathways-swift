@@ -310,7 +310,7 @@ let url = try PathwayEncoder.shared.encode(route, relativeTo: base)
 **What to do:** Code that only calls the protocol needs no further changes. A type that implements it must adopt the 2.0 requirements:
 
 - The eight `register` requirements are now two: one typed and one path registration, each taking an optional `host`, the `matching` policy, the `supportFragmentParams` flag, and a `PathwayHandler` (`PathwayHandler<Void>` for paths), and returning a `PathwayRegistrationID`. Protocol-extension conveniences provide every previous spelling plus the request, declining, and asynchronous handler forms.
-- New requirements: `allowedSchemes`, `fallback`, the async `handle(_:)`, and `unregister(_:)`.
+- New requirements: `allowedSchemes`, `fallback`, the async `handle(_:)`, and `unregister(_:)`. Implement both forms of `handle(_:)`: a type without the async one still compiles, because the synchronous form satisfies both requirements, but it throws `PathwayRouterError.asyncHandlerRequiresAsyncHandle` when it reaches an asynchronous handler.
 
 A conformance that wraps `PathwayRouter`, for example to log every URL, looks like this:
 

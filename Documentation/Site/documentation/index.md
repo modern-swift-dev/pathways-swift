@@ -53,7 +53,7 @@ Routing URLs
 
 Typed handlers validate and decode path values. Path-only handlers use prefix matching when no typed values are needed. A registration can require an exact host, and every handler receives query parameters as `[String: String]`.
 
-`handle(_:)` returns whether a handler ran and rethrows decoding or handler errors.
+`handle(_:)` returns `true` when a handler or the router's `fallback` handled the URL. It returns `false` when nothing matched and when every matching handler declined. It throws when a matching typed route cannot be decoded, and the synchronous form also throws when it selects an asynchronous handler; handlers themselves cannot throw.
 
 <a id="swiftui"></a>
 
@@ -68,7 +68,7 @@ ContentView()
     }
 ```
 
-URLs that no registration handles are not errors; set the router's `fallback` to handle them. The modifier is compiled only where SwiftUI exists, so Linux builds are unaffected.
+URLs that no registration handles are not errors; set the router's `fallback` to handle them. On macOS, SwiftUI delivers universal links as user activities instead, so [route those as well](https://github.com/modern-swift-dev/pathways-swift#swiftui). The modifier is compiled only where SwiftUI exists, so Linux builds are unaffected.
 
 <a id="supported-values"></a>
 
