@@ -410,3 +410,11 @@ These behavior changes come in the first release after 2.1.0.
 **Why:** The handler ran with a value that the URL never contained.
 
 **What to do:** Declare a field that may be absent as optional. Where a property wrapper supplied `nil` for an absent field, use a plain optional property instead, or decode the field yourself in `init(from:)`.
+
+### Dates with trailing text and overflowing numbers are rejected
+
+**What changed:** Text after a valid date was ignored, so `2023-11-14T22:13:20Zgarbage` decoded, and a number too large for its type, such as `1e400` for a `Double`, decoded as infinity. Both now throw `PathwayError.notDecodable(key:value:)`.
+
+**Why:** Other malformed values already throw, and converting an infinite value to an `Int` in a handler crashes the app.
+
+**What to do:** **No action** for well-formed values.

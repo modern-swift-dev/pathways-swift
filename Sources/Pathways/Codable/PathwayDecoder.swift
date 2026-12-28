@@ -167,6 +167,19 @@ private final class PathwayDecoderImpl: Decoder {
         return value
     }
 
+    /// Rejects a finite number too large for its type, which converts to
+    /// infinity. The spellings of infinity itself contain no digits.
+    func decodeFloatingPoint<T: BinaryFloatingPoint & LosslessStringConvertible>(for key: any CodingKey) throws -> T {
+        let value: T = try rawDecode(for: key)
+        if value.isInfinite {
+            let text = try component(for: key)
+            guard !text.contains(where: \.isNumber) else {
+                throw PathwayError.notDecodable(key: key.stringValue, value: text)
+            }
+        }
+        return value
+    }
+
     /// Accepts `true` and `false` in any case, `1` and `0`, and a valueless
     /// flag such as `?debug`, which reads as `true`.
     func decodeBool(for key: any CodingKey) throws -> Bool {
@@ -291,11 +304,11 @@ private struct PathwayKeyedDecodingContainer<Key: CodingKey>: KeyedDecodingConta
     }
 
     func decode(_: Double.Type, forKey key: Key) throws -> Double {
-        try parent.rawDecode(for: key)
+        try parent.decodeFloatingPoint(for: key)
     }
 
     func decode(_: Float.Type, forKey key: Key) throws -> Float {
-        try parent.rawDecode(for: key)
+        try parent.decodeFloatingPoint(for: key)
     }
 
     func decode(_: Int.Type, forKey key: Key) throws -> Int {
@@ -399,11 +412,11 @@ private struct PathwaySingleValueDecodingContainer: SingleValueDecodingContainer
     }
 
     func decode(_: Double.Type) throws -> Double {
-        try rawDecode()
+        try parent.decodeFloatingPoint(for: key())
     }
 
     func decode(_: Float.Type) throws -> Float {
-        try rawDecode()
+        try parent.decodeFloatingPoint(for: key())
     }
 
     func decode(_: Int.Type) throws -> Int {

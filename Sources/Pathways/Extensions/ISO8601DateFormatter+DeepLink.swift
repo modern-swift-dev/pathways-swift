@@ -31,6 +31,15 @@ extension ISO8601DateFormatter {
 
     /// Accepts either form, with any time zone offset.
     static func pathwayDate(from string: String) -> Date? {
-        (try? fractionalStyle.parse(string)) ?? (try? wholeSecondStyle.parse(string))
+        date(spanning: string, style: fractionalStyle) ?? date(spanning: string, style: wholeSecondStyle)
+    }
+
+    /// Unlike `parse(_:)`, rejects text that only starts with a date.
+    private static func date(spanning string: String, style: Date.ISO8601FormatStyle) -> Date? {
+        guard let match = try? style.consuming(string, startingAt: string.startIndex, in: string.startIndex ..< string.endIndex),
+              match.upperBound == string.endIndex else {
+            return nil
+        }
+        return match.output
     }
 }
