@@ -51,14 +51,15 @@ struct PathwayMatcher: Sendable {
     private let components: [Component]
     private let matching: PathwayMatchPolicy
 
-    /// Whether the pattern names a fragment route, as `/callback/#complete` does.
-    private let includesFragment: Bool
+    /// The index of the component that opens a fragment route, as `#complete`
+    /// does in `/callback/#complete`, or `nil` when the pattern names none.
+    private let fragmentIndex: Int?
 
     /// Creates a matcher whose `:` components are placeholders.
     init(pattern: String, matching: PathwayMatchPolicy) {
         let parts = pattern.split(separator: "/")
         components = parts.map { $0.hasPrefix(":") ? .placeholder : .literal(String($0)) }
-        includesFragment = parts.contains { $0.hasPrefix("#") }
+        fragmentIndex = parts.firstIndex { $0.hasPrefix("#") }
         self.matching = matching
     }
 
@@ -66,14 +67,19 @@ struct PathwayMatcher: Sendable {
     init(path: String, matching: PathwayMatchPolicy) {
         let parts = path.split(separator: "/")
         components = parts.map { .literal(String($0)) }
-        includesFragment = parts.contains { $0.hasPrefix("#") }
+        fragmentIndex = parts.firstIndex { $0.hasPrefix("#") }
         self.matching = matching
     }
 
     /// Matches the URL's path, and its fragment only when the pattern names a
     /// fragment route, so an anchor such as `/products/42#reviews` is ignored.
+    /// The URL's fragment must start where the pattern's does, so an escaped
+    /// `%23` in a path never reads as one.
     func matches(_ parts: PathwayURLParts) -> Bool {
-        matches(includesFragment ? parts.pathAndFragmentComponents : parts.pathComponents)
+        guard let fragmentIndex else {
+            return matches(parts.pathComponents)
+        }
+        return parts.pathComponents.count == fragmentIndex && matches(parts.pathAndFragmentComponents)
     }
 
     func matches(_ pathComponents: [String]) -> Bool {

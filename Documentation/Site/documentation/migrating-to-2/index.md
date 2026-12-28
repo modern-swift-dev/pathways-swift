@@ -382,3 +382,15 @@ These additions need no migration. See the [documentation hub](/docs/pathways-sw
 - `URL` fields decode from and encode to their string form.
 - `Bool` fields accept `1` and `0`, `true` and `false` in any case, and valueless flags such as `?debug`.
 - `onOpenURL(routingTo:onError:)` routes URLs opened in a SwiftUI view hierarchy.
+
+## Changes after 2.1.0
+
+These behavior changes come in the first release after 2.1.0.
+
+### Fragment patterns need a fragment
+
+**What changed:** A pattern such as `/channels/#swift` also matched `/channels/%23swift`, whose escaped `#` is ordinary path text. It now matches only a URL whose fragment starts where the pattern's does, such as `/channels#swift`. Fragment routes also match with one trailing slash under `.exact`, and an empty fragment route such as `/app/#/` now matches.
+
+**Why:** Comparing the path and the fragment as one list mixed them up: `/items#top/#edit` decoded against `/items/:id/#edit` with `id` set to `#top`.
+
+**What to do:** Nothing, unless you relied on `%23` matching. In that case declare the channel as a placeholder, such as `/channels/:name`, which decodes `%23swift` as `#swift`.

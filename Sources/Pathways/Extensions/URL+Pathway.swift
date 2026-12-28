@@ -17,24 +17,25 @@ extension URL {
         if path.hasPrefix("/") {
             path.removeFirst()
         }
+        return decodedComponents(of: path)
+    }
+
+    /// The components of a fragment route, the first of which keeps its `#`,
+    /// or none when the URL has no fragment. An empty fragment is a route too.
+    static func pathwayFragmentComponents(of urlComponents: URLComponents) -> [String] {
+        guard let fragment = urlComponents.percentEncodedFragment else {
+            return []
+        }
+        return decodedComponents(of: "#" + fragment.prefix { $0 != "?" })
+    }
+
+    /// Splits on slashes, ignoring a single trailing one.
+    private static func decodedComponents(of path: String) -> [String] {
         var components = path.split(separator: "/", omittingEmptySubsequences: false)
         if components.last == "" {
             components.removeLast()
         }
-        return components.map(decoded)
-    }
-
-    /// The components of a fragment route, the first of which keeps its `#`.
-    static func pathwayFragmentComponents(of urlComponents: URLComponents) -> [String] {
-        guard let route = urlComponents.percentEncodedFragment?
-            .split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first, !route.isEmpty else {
-            return []
-        }
-        return ("#" + route).split(separator: "/", omittingEmptySubsequences: false).map(decoded)
-    }
-
-    private static func decoded(_ component: Substring) -> String {
-        String(component).removingPercentEncoding ?? String(component)
+        return components.map { String($0).removingPercentEncoding ?? String($0) }
     }
 
 }
