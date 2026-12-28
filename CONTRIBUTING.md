@@ -21,7 +21,7 @@ Time the routing and coding hot paths in release mode. The run fails when a guar
 make benchmark
 ```
 
-The repository's `Makefile` also provides formatting, linting, and platform-specific test targets. Development tool versions are managed through Mint and Homebrew files in the repository.
+The repository's `Makefile` also provides formatting, linting, and platform-specific test targets. CI runs the checks of `make lint` on every pull request, with the SwiftFormat and SwiftLint versions pinned in `Mintfile` and the actionlint version pinned in the workflow. Development tool versions are managed through Mint and Homebrew files in the repository.
 
 ## Maintainers
 
