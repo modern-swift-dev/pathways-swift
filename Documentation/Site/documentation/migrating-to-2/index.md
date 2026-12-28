@@ -20,6 +20,21 @@ Pathways 2.0 matches URLs more strictly, reports richer errors, and grows the ro
 )
 ```
 
+### Version 1.2.0 already breaks 1.1.2 code
+
+**What changed:** Version 1.2.0 contains many of the changes in this guide, including the rename to `PathwayRouter`. SwiftPM treats it as compatible with 1.1.2, so a project that declares `from: "1.1.2"` can update to 1.2.0 and stop compiling.
+
+**Why:** These changes were tagged as a minor version before 2.0.0 was released.
+
+**What to do:** Migrate to 2.0.0 or newer. To stay on 1.1.2 until you do, require that exact version:
+
+```swift
+.package(
+    url: "https://github.com/modern-swift-dev/pathways-swift.git",
+    exact: "1.1.2"
+)
+```
+
 ### Lower deployment targets
 
 **What changed:** 1.1.2 required macOS 15, iOS 18, tvOS 18, and watchOS 10. 2.0 supports macOS 13, iOS 16, tvOS 16, watchOS 9, and visionOS 1.
@@ -112,11 +127,11 @@ The synchronous `handle(_:)` never skips an asynchronous handler: when it select
 
 ### Registered paths are normalized
 
-**What changed:** Registrations such as `"/settings/"` or `"settings"` never matched, because the registered path kept its slashes verbatim. Registered paths are now normalized like incoming URLs.
+**What changed:** The registered path kept its slashes verbatim. A registration for `"settings"` never matched, and one for `"/settings/"` matched only longer paths, such as `/settings/privacy`. Slashes at either end of a registered path no longer matter, and repeated slashes inside it count as one: `/a//b` now matches `/a/b`, where it used to match `/a//b`. Repeated slashes in an incoming URL still count, so a URL with `/a//b` doesn't match that registration.
 
 **Why:** Trailing or missing slashes in a registration are not meaningful.
 
-**What to do:** **No action.** Registrations that never matched now match.
+**What to do:** Nothing for most apps: registrations with extra or missing slashes now match the path they name. If you registered a path with repeated slashes to receive URLs that contain them, such URLs no longer reach it.
 
 ### The most specific registration wins
 
@@ -197,11 +212,11 @@ router.register(host: "example.com", path: "/search") { request in
 
 ### Fields that are not placeholders map to query parameters
 
-**What changed:** A model field whose coding key is not a pattern placeholder made decoding throw `notFound` and encoding throw `notEncodable`. Such fields now map to same-named query parameters: decoding reads them from the URL's query, optional ones may be absent, and encoding writes them as query items.
+**What changed:** For a model field whose coding key is not a pattern placeholder, decoding threw `notFound` when the field was required and always gave `nil` when it was optional. Encoding a value for it threw `notEncodable`. Such fields now map to same-named query parameters: decoding reads them from the URL's query, optional ones may be absent, and encoding writes them as query items.
 
 **Why:** Route models can carry typed query values such as a campaign or page number.
 
-**What to do:** If a model has a field that must not appear in URLs, leave it out of `CodingKeys` and give it a default value. Code that expected these models to fail now receives values.
+**What to do:** If a model has a field that must not appear in URLs, leave it out of `CodingKeys` and give it a default value. Code that expected these models to fail now receives values, and optional fields that were always `nil` now receive the same-named query parameter from the URL.
 
 ```swift
 struct SearchRoute: Pathway {

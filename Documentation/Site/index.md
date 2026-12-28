@@ -59,7 +59,7 @@ Installation
 
 ## Add the package.
 
-Pathways has no third-party runtime dependencies. It requires Swift 6 and supports current Apple platforms.
+Pathways has no third-party runtime dependencies. It requires Swift 6.4 or newer.
 
 ```swift
 .package(
@@ -82,17 +82,17 @@ Handlers receive query parameters as a `[String: String]` dictionary.
 
 Platform support
 
-## Built for Swift 6.
+## Built for Swift 6.4.
 
 Pathways uses Swift concurrency annotations and has no third-party runtime dependencies.
 
-- macOS 15+
+- macOS 13+
 
-- iOS 18+
+- iOS 16+
 
-- tvOS 18+
+- tvOS 16+
 
-- watchOS 10+
+- watchOS 9+
 
 - visionOS 1+
 
