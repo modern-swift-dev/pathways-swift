@@ -8,7 +8,11 @@ public struct PathwayRouter: PathwaysProviding {
 
     /// The host accepted by registrations that do not specify their own host.
     ///
-    /// Set this before handling URLs with hostless registrations.
+    /// Set this before handling web URLs with hostless registrations.
+    ///
+    /// URLs whose host equals this one are admitted, along with those for hosts
+    /// that registrations declare. URLs without a host, such as
+    /// `myapp:///products/42`, are admitted only while this is empty.
     public var baseHost: String = "" {
         didSet {
             normalizedBaseHost = baseHost.lowercased()
@@ -33,6 +37,10 @@ public struct PathwayRouter: PathwaysProviding {
     /// ``allowedSchemes``, or URLs whose host is not admitted, nor after a
     /// decode error. Its request does not include fragment parameters. `nil`,
     /// the default, disables it.
+    ///
+    /// While ``baseHost`` is empty, the fallback also receives URLs without a
+    /// host, including `mailto:`, `javascript:`, and `file:` URLs. Restrict
+    /// ``allowedSchemes`` before opening its URL elsewhere.
     public var fallback: (@MainActor @Sendable (PathwayRequest) -> Void)?
 
     /// The registered handlers, in registration order
@@ -72,7 +80,8 @@ public struct PathwayRouter: PathwaysProviding {
     /// - Returns: An identifier that ``unregister(_:)`` accepts to remove
     ///   this registration.
     /// - Important: A hostless registration can handle URLs whose host equals
-    ///   ``baseHost`` or a host declared by another registration.
+    ///   ``baseHost`` or a host declared by another registration, and URLs
+    ///   without a host while ``baseHost`` is empty.
     @discardableResult
     public mutating func register<T: Pathway>(
         host: String?,
@@ -109,7 +118,8 @@ public struct PathwayRouter: PathwaysProviding {
     /// - Returns: An identifier that ``unregister(_:)`` accepts to remove
     ///   this registration.
     /// - Important: A hostless registration can handle URLs whose host equals
-    ///   ``baseHost`` or a host declared by another registration.
+    ///   ``baseHost`` or a host declared by another registration, and URLs
+    ///   without a host while ``baseHost`` is empty.
     @discardableResult
     public mutating func register(
         host: String?,
@@ -141,8 +151,8 @@ public struct PathwayRouter: PathwaysProviding {
     /// - Parameter url: The incoming URL to route.
     /// - Returns: `true` if a handler or the ``fallback`` handled the URL;
     ///   otherwise, `false` when the URL has no scheme or its scheme is not
-    ///   allowed, the URL host
-    ///   is not registered, or no handler matches or every matching handler
+    ///   allowed, its host is neither ``baseHost`` nor declared by a
+    ///   registration, or no handler matches or every matching handler
     ///   declines and there is no fallback. A URL without a host, such as
     ///   `myapp:///products/42`, is considered only by hostless registrations,
     ///   and only while ``baseHost`` is empty.
@@ -184,8 +194,8 @@ public struct PathwayRouter: PathwaysProviding {
     /// - Parameter url: The incoming URL to route.
     /// - Returns: `true` if a handler or the ``fallback`` handled the URL;
     ///   otherwise, `false` when the URL has no scheme or its scheme is not
-    ///   allowed, the URL host
-    ///   is not registered, or no handler matches or every matching handler
+    ///   allowed, its host is neither ``baseHost`` nor declared by a
+    ///   registration, or no handler matches or every matching handler
     ///   declines and there is no fallback.
     /// - Throws: Any error thrown while decoding a matching typed route. A
     ///   decode error stops routing rather than falling through.
@@ -288,9 +298,12 @@ public struct PathwayRouter: PathwaysProviding {
 
     /// Removes one registration.
     ///
-    /// Other registrations, including those for the same pattern, keep
-    /// working. Unregistering an unknown or already-removed identifier does
-    /// nothing. Copies of the router are unaffected.
+    /// Other registrations, including those for the same pattern, stay
+    /// registered. Removing the last registration for a host also stops the
+    /// router from admitting that host, so hostless registrations and the
+    /// ``fallback`` no longer receive its URLs unless it is the ``baseHost``.
+    /// Unregistering an unknown or already-removed identifier does nothing.
+    /// Copies of the router are unaffected.
     ///
     /// - Parameter registration: The identifier returned when registering.
     public mutating func unregister(_ registration: PathwayRegistrationID) {

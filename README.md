@@ -206,11 +206,32 @@ let registration = router.register(host: "example.com", path: "/promotions") { _
 router.unregister(registration)
 ```
 
-Other registrations, including those for the same pattern, keep working. Unregistering an unknown or already-removed identifier does nothing.
+Other registrations, including those for the same pattern, stay registered. Removing the last registration for a host also stops the router from [admitting that host](#hosts-and-schemes), so hostless registrations and the fallback no longer receive its URLs unless it is the `baseHost`. Unregistering an unknown or already-removed identifier does nothing.
 
 ## Hosts and schemes
 
-Hosts are compared case-insensitively, against the form that `URL.host` reports. Register a host without its port, so `localhost` rather than `localhost:8080`, and an internationalized host in its ASCII form, so `xn--mnchen-3ya.de` rather than `münchen.de`. Other spellings never match.
+Before it looks for a matching route, the router decides whether to admit a URL, based on its host:
+
+| URL | Admitted when | Can reach |
+| --- | --- | --- |
+| Has a host | The host equals `baseHost` or one declared by a registration | That host's registrations, hostless registrations, the fallback |
+| Has no host, such as `myapp:///products/42` | `baseHost` is empty, the default | Hostless registrations, the fallback |
+
+The URL also needs a scheme that `allowedSchemes` accepts. For a URL that isn't admitted, `handle(_:)` returns `false`, and not even the [fallback](#fallback) runs.
+
+A registration without a host therefore handles web links only for hosts the router knows. Set `baseHost` to name one:
+
+```swift
+router.baseHost = "example.com"
+
+router.register(ProductRoute.self) { route, _ in
+    navigateToProduct(id: route.productID)
+}
+```
+
+Setting `baseHost` stops URLs without a host from routing. To handle both `https://example.com/products/42` and `myapp:///products/42`, leave `baseHost` empty and register at least one route with `host: "example.com"`, which admits that host for the hostless registrations too.
+
+Hosts are compared case-insensitively, against the form that `URL.host` reports. Register a host without its port, so `localhost` rather than `localhost:8080`. Register an internationalized host in its ASCII form, so `xn--mnchen-3ya.de` rather than `münchen.de`: Foundation reports that form for both spellings. The exception is a URL that percent-encodes the host, as in `https://m%C3%BCnchen.de`, for which it reports `münchen.de`. Register that spelling as well if you expect such URLs.
 
 Every scheme is accepted by default; restrict it when the same path must not be reachable through another scheme:
 
@@ -311,12 +332,15 @@ router.register(host: "example.com", path: "/checkout") { request in
 Give the router one place to handle links it could not route, such as showing a generic screen or opening the URL in a browser:
 
 ```swift
+router.allowedSchemes = ["https"]
 router.fallback = { request in
     openInBrowser(request.url)
 }
 ```
 
-The fallback runs when no registration matches the URL or every matching handler declines, and `handle(_:)` then returns `true`. It does not run for URLs rejected by `allowedSchemes` or whose host is not admitted, so `handle(_:)` still returns `false` for those, nor after a decode error, which still throws.
+Restrict `allowedSchemes` before you open a URL elsewhere. While `baseHost` is empty, the fallback also receives URLs without a host, whatever their scheme, including `mailto:`, `javascript:`, and `file:` URLs.
+
+The fallback runs when no registration matches the URL or every matching handler declines, and `handle(_:)` then returns `true`. It does not run for URLs that the router [doesn't admit](#hosts-and-schemes), so `handle(_:)` still returns `false` for those, nor after a decode error, which still throws.
 
 ### Asynchronous handlers
 

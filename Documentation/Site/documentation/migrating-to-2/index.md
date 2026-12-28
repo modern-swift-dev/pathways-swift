@@ -93,7 +93,7 @@ The synchronous `handle(_:)` never skips an asynchronous handler: when it select
 
 ### `register` returns a registration identifier
 
-**What changed:** Every `register` call returns a `PathwayRegistrationID` that `unregister(_:)` accepts to remove just that registration.
+**What changed:** Every `register` call returns a `PathwayRegistrationID` that `unregister(_:)` accepts to remove just that registration. Removing the last registration for a host also stops the router from admitting that host for hostless registrations and the fallback.
 
 **Why:** Apps that register routes per feature or screen can remove their own routes without `reset()`.
 
