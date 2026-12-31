@@ -12,7 +12,7 @@ In Xcode, use **File > Add Package Dependencies** and enter `https://github.com/
 dependencies: [
     .package(
         url: "https://github.com/modern-swift-dev/pathways-swift.git",
-        from: "2.1.0"
+        from: "2.2.0"
     )
 ]
 ```

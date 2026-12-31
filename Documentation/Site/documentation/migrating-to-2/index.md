@@ -275,7 +275,7 @@ func report(_ error: any Error) {
 
 ### Empty values, dot segments, and explicit nil cannot be encoded
 
-**What changed:** Encoding an empty string produced a path such as `/names/` that the decoder rejects, and an explicit `nil` wrote the text `nil` into the path. A placeholder value of `.` or `..` produced a path that URL resolution collapses into a different route. All of them now throw `PathwayError.notEncodable(key:value:)`. After 2.1.0, an explicit `nil` for a query field is [omitted instead](#explicit-nil-query-fields-are-omitted).
+**What changed:** Encoding an empty string produced a path such as `/names/` that the decoder rejects, and an explicit `nil` wrote the text `nil` into the path. A placeholder value of `.` or `..` produced a path that URL resolution collapses into a different route. All of them now throw `PathwayError.notEncodable(key:value:)`. Since 2.2.0, an explicit `nil` for a query field is [omitted instead](#explicit-nil-query-fields-are-omitted).
 
 **Why:** Encoding must not produce a path that does not decode back to the same model.
 
@@ -417,9 +417,9 @@ These additions need no migration. The sidebar lists the guide for each of them.
 - `Bool` fields accept `1` and `0`, `true` and `false` in any case, and valueless flags such as `?debug`.
 - `onOpenURL(routingTo:onError:)` routes URLs opened in a SwiftUI view hierarchy.
 
-## Changes after 2.1.0
+## Changes in 2.2.0
 
-These behavior changes come in the first release after 2.1.0.
+These behavior changes come in 2.2.0.
 
 ### Fragment patterns need a fragment
 
