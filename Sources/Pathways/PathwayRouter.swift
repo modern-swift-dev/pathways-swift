@@ -328,9 +328,9 @@ public struct PathwayRouter: PathwaysProviding {
 
     /// Returns the exact hosts declared by host-specific registrations.
     ///
-    /// - Returns: Registered hosts, lowercased, in ascending lexical order. This does not
-    ///   include ``baseHost``.
+    /// - Returns: Registered hosts, lowercased, each once, in ascending lexical order. This does
+    ///   not include ``baseHost``.
     public func registeredHosts() -> [String] {
-        handlers.compactMap(\.handler.host).sorted()
+        hosts.sorted()
     }
 }

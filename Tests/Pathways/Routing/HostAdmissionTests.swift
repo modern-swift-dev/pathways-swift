@@ -14,7 +14,7 @@ import Testing
         #expect(try router.handle(base) == false)
         router.baseHost = "base.example"
         #expect(try router.handle(base))
-        #expect(router.registeredHosts() == ["declared.example", "declared.example"])
+        #expect(router.registeredHosts() == ["declared.example"])
 
         var copy = router
         router.reset()
