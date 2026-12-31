@@ -1,11 +1,11 @@
 ---
-title: "Migrating to 2.0 | Pathways"
+title: "Migrating to 2.0"
 description: "Every breaking change in Pathways 2.0 and how to update your code."
+group: Guides
+order: 12
 ---
 
 <a id="content"></a>
-
-Documentation
 
 # Migrating to 2.0
 
@@ -13,10 +13,10 @@ Pathways 2.0 matches URLs more strictly, reports richer errors, and grows the ro
 
 ## Update the dependency
 
-```swift
+```swift title="Package.swift"
 .package(
     url: "https://github.com/modern-swift-dev/pathways-swift.git",
-    from: "2.0.0"
+    from: "{{version}}"
 )
 ```
 
@@ -28,7 +28,7 @@ Pathways 2.0 matches URLs more strictly, reports richer errors, and grows the ro
 
 **What to do:** Migrate to 2.0.0 or newer. To stay on 1.1.2 until you do, require that exact version:
 
-```swift
+```swift title="Package.swift"
 .package(
     url: "https://github.com/modern-swift-dev/pathways-swift.git",
     exact: "1.1.2"
@@ -53,11 +53,17 @@ Pathways 2.0 matches URLs more strictly, reports richer errors, and grows the ro
 
 **What to do:** Replace `Pathways()` with `PathwayRouter()`, and update type annotations.
 
+<!-- not compiled: 1.1.2 code, which 2.0 rejects -->
 ```swift
 // 1.1.2
 var router = Pathways()
+```
 
+```swift
 // 2.0
+import Foundation
+import Pathways
+
 var router = PathwayRouter()
 ```
 
@@ -69,12 +75,15 @@ var router = PathwayRouter()
 
 **What to do:** Write `try await router.handle(url)` in asynchronous code. The async `handle(_:)` runs synchronous handlers exactly as the synchronous one does. Synchronous code needs no change.
 
+<!-- not compiled: 1.1.2 code, which 2.0 rejects -->
 ```swift
 // 1.1.2
 @MainActor func open(_ url: URL) async throws -> Bool {
     try router.handle(url)
 }
+```
 
+```swift
 // 2.0
 @MainActor func open(_ url: URL) async throws -> Bool {
     try await router.handle(url)
@@ -93,7 +102,7 @@ The synchronous `handle(_:)` never skips an asynchronous handler: when it select
 
 ### `register` returns a registration identifier
 
-**What changed:** Every `register` call returns a `PathwayRegistrationID` that `unregister(_:)` accepts to remove just that registration. Removing the last registration for a host also stops the router from admitting that host for hostless registrations and the fallback.
+**What changed:** Every `register` call returns a `PathwayRegistrationID` that `unregister(_:)` accepts to remove only that registration. Removing the last registration for a host also stops the router from admitting that host for hostless registrations and the fallback.
 
 **Why:** Apps that register routes per feature or screen can remove their own routes without `reset()`.
 
@@ -239,15 +248,20 @@ let path = try PathwayEncoder.shared.encode(SearchRoute(category: "books", page:
 
 **What to do:** Patterns that name only the kind, such as `catch PathwayError.notDecodable` or `case .notFound:`, keep working. Replace equality checks against bare cases with a pattern match or the full value, and catch `PathwayError` where you caught `DecodingError` for enum or UUID values.
 
+<!-- not compiled: 1.1.2 code, which 2.0 rejects -->
 ```swift
 // 1.1.2
 if error as? PathwayError == .notFound {
     showMissingValue()
 }
+```
 
+```swift
 // 2.0
-if case .notFound(let key) = error as? PathwayError {
-    showMissingValue(named: key)
+func report(_ error: any Error) {
+    if case .notFound(let key) = error as? PathwayError {
+        print("Missing value: \(key ?? "unknown")")
+    }
 }
 ```
 
@@ -283,14 +297,19 @@ if case .notFound(let key) = error as? PathwayError {
 
 **What to do:** Remove the optional handling around the call.
 
+<!-- not compiled: 1.1.2 code, which 2.0 rejects -->
 ```swift
 // 1.1.2
 guard let url = try PathwayEncoder.shared.encode(route, relativeTo: base) else {
     return
 }
+```
 
+```swift
 // 2.0
-let url = try PathwayEncoder.shared.encode(route, relativeTo: base)
+func link(to route: SearchRoute, relativeTo base: URL) throws -> URL {
+    try PathwayEncoder.shared.encode(route, relativeTo: base)
+}
 ```
 
 ### Dates keep fractional seconds
@@ -385,7 +404,7 @@ struct LoggingRouter: PathwaysProviding {
 
 ## New in 2.0
 
-These additions need no migration. See the [documentation hub](/docs/pathways-swift/documentation/) and the README for details.
+These additions need no migration. The sidebar lists the guide for each of them.
 
 - Handlers can receive a `PathwayRequest` with the original URL, the parameter dictionary, and every query item in order, and return whether they handled the URL.
 - Handlers can decline a URL, and a router-wide `fallback` handles URLs nothing else handles.

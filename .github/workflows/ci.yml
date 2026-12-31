@@ -49,6 +49,8 @@ jobs:
         run: |
           swift run --package-path Examples/CodableRoutes
           swift run --package-path Examples/RoutingCenter
+      - name: Compile documentation examples
+        run: bash Scripts/check-documentation-examples.sh
       - name: Run benchmarks
         run: swift run -c release --package-path Benchmarks
 

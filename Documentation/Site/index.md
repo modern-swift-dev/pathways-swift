@@ -1,37 +1,23 @@
 ---
-title: "Pathways | Typed deep-link routing for Swift"
-description: "A small Swift package for typed deep-link paths and URL routing."
+title: "Pathways"
+description: "Describe each deep link as a Swift type, then build its URL and route incoming URLs to it."
 ---
 
 <a id="content"></a>
-
-Swift 6 deep-link routing
-
-# URLs that keep their shape.
-
-Pathways turns flat URL paths into Codable Swift values and sends incoming URLs to main-actor handlers.
-
-[Get started](/docs/pathways-swift/documentation/getting-started/) [View source](https://github.com/modern-swift-dev/pathways-swift)
-
-## Latest release
-
+<a id="urls-that-keep-their-shape"></a>
+<a id="latest-release"></a>
 <a id="release-heading"></a>
+<a id="add-the-package"></a>
 
-{{version}}
+An app that opens a link receives a `URL`. It must take the path apart, convert each part to the right type, and decide what to show. Code that does this with strings is easy to get wrong. The code that builds links can also drift away from the code that reads them.
 
-Published {{releaseDate}}
+With Pathways, you describe each link as a `Codable` struct with a path pattern. The same type builds the URL and reads it. A router picks the most specific registration for an incoming URL, decodes the struct, and calls your handler on the main actor.
 
-Install from `{{version}}`
+<a id="define-a-typed-route-and-register-its-handler"></a>
+<a id="one-model-two-url-operations"></a>
 
-[Read release notes]({{releaseURL}})
-
-A route is a value
-
-## Define a typed route and register its handler.
-
-Placeholders begin with `:` and map to Codable keys. The router validates the host and path, decodes the model, and invokes the matching main-actor handler.
-
-```swift
+```swift title="Routes.swift"
+import Foundation
 import Pathways
 
 struct ProductRoute: Pathway {
@@ -40,66 +26,53 @@ struct ProductRoute: Pathway {
     let productID: Int
 }
 
+// Build a link.
+let path = try PathwayEncoder.shared.encode(ProductRoute(productID: 42))
+// /products/42
+
+// Route a link.
 var router = PathwayRouter()
 router.register(host: "example.com", ProductRoute.self) { route, query in
     print("Open product \(route.productID)")
     print("Campaign: \(query["campaign"] ?? "none")")
 }
+
+let url = URL(string: "https://example.com/products/42?campaign=summer")!
+if try !router.handle(url) {
+    print("No route for \(url)")
+}
 ```
 
-### One model, two URL operations
+## When not to use it
 
-| Operation | Value |
-| --- | --- |
-| Swift model | `ProductRoute(productID: 42)` |
-| Encode | `/products/42` |
-| Decode | `https://example.com/products/42` |
+- **You have one or two links without values.** A `switch` on `url.path` is enough.
+- **Your links have no fixed shape.** A pattern can't have optional path segments, and each placeholder matches exactly one path component.
+- **The data is nested.** A route is a flat struct. [Supported values and limits](/docs/pathways-swift/documentation/supported-values/) lists what a field can be.
+- **You need a navigation system.** Pathways calls your handler. Your app decides how to show the screen.
 
-Installation
+## Compared with `onOpenURL` and `URLComponents`
 
-## Add the package.
+SwiftUI's `onOpenURL` gives you a `URL` and nothing else. You can read it with `URLComponents` and compare strings, or pass it to a router.
 
-Pathways has no third-party runtime dependencies. It requires Swift 6.4 or newer.
+| | `URLComponents` and string matching | Pathways |
+| --- | --- | --- |
+| Choose what runs | You write the conditions, and their order decides | The [most specific registration](/docs/pathways-swift/documentation/url-routing/#which-registration-wins) wins |
+| Read values | You convert each string | `Codable` fills a typed struct |
+| A value is wrong | You write each check | An [error](/docs/pathways-swift/documentation/encode-and-decode/#handle-errors) names the key and the value |
+| Build a link | You write the path a second time | [The same type encodes it](/docs/pathways-swift/documentation/encode-and-decode/) |
+| Hosts and schemes | You check them | The router [rejects hosts it does not know](/docs/pathways-swift/documentation/hosts-and-schemes/) |
+| Setup | None | A package with no third-party runtime dependencies |
 
-```swift
-.package(
-    url: "https://github.com/modern-swift-dev/pathways-swift.git",
-    from: "{{version}}"
-)
-```
+<a id="typed-paths"></a>
+<a id="host-aware-routing"></a>
+<a id="query-parameters"></a>
+<a id="built-for-swift-6"></a>
+<a id="built-for-swift-64"></a>
+<a id="source-tests-and-releases-stay-together"></a>
 
-## Typed paths
+## Next steps
 
-Decode path components as strings, numbers, UUIDs, dates, raw-value enums, and other supported scalar values.
-
-## Host-aware routing
-
-Register typed or path-only handlers and scope them to an exact URL host when needed.
-
-## Query parameters
-
-Handlers receive query parameters as a `[String: String]` dictionary.
-
-Platform support
-
-## Built for Swift 6.4.
-
-Pathways uses Swift concurrency annotations and has no third-party runtime dependencies.
-
-- macOS 13+
-
-- iOS 16+
-
-- tvOS 16+
-
-- watchOS 9+
-
-- visionOS 1+
-
-Provenance
-
-## Source, tests, and releases stay together.
-
-The library, its executable examples, test suite, release history, guide source, and generated API reference all live in the canonical repository. Pathways is released under the MIT License.
-
-[Build your first route](/docs/pathways-swift/documentation/getting-started/) [Browse the API](/docs/pathways-swift/documentation/pathways/) [Inspect the repository](https://github.com/modern-swift-dev/pathways-swift)
+- [Get started](/docs/pathways-swift/documentation/getting-started/): add the package and route a first URL.
+- [Typed routes](/docs/pathways-swift/documentation/typed-routes/): how a pattern and a struct fit together.
+- [URL routing](/docs/pathways-swift/documentation/url-routing/): how the router chooses a handler.
+- [Migrating to 2.0](/docs/pathways-swift/documentation/migrating-to-2/): if your app uses Pathways 1.
